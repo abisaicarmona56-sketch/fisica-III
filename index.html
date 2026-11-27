@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Física III Electrostática</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: laboratorio de estudio, claro, animado, directo, para estudiante de bachillerato
+   IDEA: un banco de pruebas de electrostática: cargas rojas (+) y azules (−) que se mueven de verdad
+   PICTURE: campo eléctrico vivo con cargas arrastrables y líneas de campo calculadas
+   COLOUR and TYPE: blanco limpio / tinta nocturna; rojo carga +, azul carga −, amarillo chispa; Space Grotesk + Inter
+   LAYOUT: barra superior con progreso, pestañas, cada vista una herramienta que funciona al abrirla */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1115);--panel:light-dark(#f3f5f8,#181b22);--line:light-dark(#dde2ea,#2a2f3a);
+--ink:light-dark(#14171d,#eef0f4);--mute:light-dark(#5b6472,#9aa3b2);
+--pos:light-dark(#d62d33,#ff5a5f);--neg:light-dark(#1d64d8,#5b9bff);--spark:#f2b705;--ok:light-dark(#13835a,#3ecf8e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(22px,3vw,30px)}h2{font-size:clamp(26px,4vw,40px)}h3{font-size:20px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:12px max(4vw,16px)}
+.bar h1{margin:0;flex:1 1 220px}.bar h1 span{color:var(--pos)}.bar h1 b{color:var(--neg)}
+.xp{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.meter{width:120px;height:8px;border-radius:9px;background:var(--panel);overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--pos),var(--spark));width:0;transition:width .4s}
+nav{display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px)}
+nav a{flex:none;padding:10px 14px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;font-size:15px}
+nav a.on{color:var(--ink);border-color:var(--pos)}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 80px}
+section{display:none}section.on{display:block}
+.lead{color:var(--mute);max-width:70ch;margin:0 0 24px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card p{margin:.3em 0}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mute)}button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--spark);outline-offset:2px}
+button.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.r{background:var(--pos);color:#fff;border-color:var(--pos)}button.b{background:var(--neg);color:#fff;border-color:var(--neg)}button.g{background:var(--ok);color:#fff;border-color:var(--ok)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,textarea,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+input[type=range]{padding:0;width:100%;accent-color:var(--pos)}
+.fig{position:relative;min-height:420px;border-radius:14px;overflow:hidden;background:var(--panel);border:1px solid var(--line);touch-action:none}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);pointer-events:none;background:var(--bg);padding:4px 8px;border-radius:8px;opacity:.9}
+.two{display:grid;gap:20px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.big{font:700 clamp(30px,5vw,46px)/1.05 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.steps{font-size:15px;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:12px;margin-top:12px}
+.f{font-family:"Space Grotesk",sans-serif;font-size:22px;font-weight:700;margin:6px 0;white-space:nowrap;overflow-x:auto}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:20px;background:var(--bg);border:1px solid var(--line);color:var(--mute)}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.ok{color:var(--ok)}
+details.topic{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;background:var(--panel)}
+details.topic summary{cursor:pointer;padding:16px 18px;font:700 18px "Space Grotesk",sans-serif;list-style:none;display:flex;gap:12px;align-items:center}
+details.topic summary::before{content:"+";width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);color:var(--pos)}
+details.topic[open] summary::before{content:"−";color:var(--neg)}
+details.topic .in{padding:0 18px 18px}details.topic ul{padding-left:20px;margin:.4em 0}
+.recall{margin-top:12px;border-left:4px solid var(--spark);padding:8px 12px;background:var(--bg);border-radius:0 10px 10px 0}
+.recall .ans{display:none;margin-top:6px}.recall.show .ans{display:block}
+.models{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));margin:12px 0}
+.models button{height:auto;padding:12px;text-align:left;display:block}.models svg{width:100%;height:90px;display:block}
+/* flashcard */
+.flash{perspective:1200px;max-width:620px;margin:0 auto}
+.fc{position:relative;height:300px;transition:transform .55s;transform-style:preserve-3d;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.side{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;padding:28px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:1px solid var(--line);font-size:20px}
+.front{background:var(--panel)}.back{background:var(--ink);color:var(--bg);transform:rotateY(180deg)}
+.side small{position:absolute;top:14px;left:18px;font-size:13px;opacity:.7}
+.boxes{display:flex;gap:6px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+.boxes div{width:64px;padding:6px;text-align:center;border-radius:10px;border:1px solid var(--line);font-size:13px;color:var(--mute)}
+.boxes div b{display:block;font-size:20px;color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;height:auto;padding:12px 14px;line-height:1.4}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}.opt.wrong{border-color:var(--pos);background:color-mix(in srgb,var(--pos) 15%,transparent)}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.match button{height:auto;padding:12px;text-align:left;line-height:1.35}.match button.sel{border:2px solid var(--spark)}.match button.done{opacity:.35;pointer-events:none}
+.cloze span.gap{display:inline-block;min-width:90px;border-bottom:2px solid var(--spark);text-align:center;margin:0 4px;font-weight:700}
+.cloze .bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mn{border-left:6px solid var(--pos)}.mn:nth-child(even){border-left-color:var(--neg)}
+.mn .hook{font:700 22px "Space Grotesk",sans-serif;margin:6px 0}
+table{border-collapse:collapse;width:100%}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;transition:transform .3s;z-index:9}
+.toast.on{transform:translateX(-50%)}.toast:empty{display:none}
+.pomo{font-variant-numeric:tabular-nums;font-weight:700}
+textarea{width:100%;min-height:120px}
+.kw span{display:inline-block;margin:3px;padding:2px 10px;border-radius:20px;border:1px solid var(--line);font-size:14px}.kw span.hit{background:var(--ok);color:#fff;border-color:var(--ok)}
+.circ{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;color:var(--ink);overflow-x:auto}
+.circ svg{display:block;width:100%;height:auto;max-height:440px;min-width:300px}
+.grp{border:2px solid var(--neg);border-radius:12px;padding:10px;margin:8px 0;background:var(--bg)}
+.grp.g-p{border-color:var(--pos)}
+.grp .gh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.grp .gh select{min-height:40px;font-weight:600}.grp button{min-height:40px;padding:0 10px;font-size:14px}
+.leaf{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}.leaf input{width:96px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.chips button{flex:none;font-size:14px;min-height:40px}.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lv{font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;color:#fff}.lv-1{background:var(--ok)}.lv-2{background:#d98a00}.lv-3{background:var(--pos)}
+.fields{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));margin:14px 0}
+.fld label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}.fld .u{display:flex;gap:6px;align-items:center}.fld input{width:100%}
+.ans-in{width:100%;max-width:130px}
+input.good{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}input.bad{border:2px solid var(--pos);background:color-mix(in srgb,var(--pos) 12%,var(--bg))}
+.fb{font-size:13px;margin-top:3px;min-height:1em}.fb.good{color:var(--ok)}.fb.bad{color:var(--pos)}
+.sol ol{padding-left:20px;margin:6px 0}.sol li{margin:4px 0}
+.iso{background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--ink)}.iso svg{display:block;width:100%;height:auto;max-height:380px}
+@media(prefers-reduced-motion:reduce){.fc{transition:none}.meter i{transition:none}}
+@media(max-width:600px){.f{font-size:19px}.fig{min-height:360px}.side{font-size:18px;padding:20px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <h1>Física III · <span>Electro</span><b>stática</b></h1>
+    <div class="xp"><span id="lvl">Nivel 1</span><div class="meter"><i id="xpbar"></i></div><span id="xpn">0 XP</span></div>
+    <div class="row"><button id="pomoBtn" title="Pomodoro: 25 min de estudio, 5 de descanso">⏱ <span class="pomo" id="pomo">25:00</span></button></div>
+  </div>
+  <nav id="nav">
+    <a href="#lab">Laboratorio</a><a href="#temas">Aprender</a><a href="#formulas">Fórmulas</a>
+    <a href="#tarjetas">Tarjetas</a><a href="#quiz">Quiz</a><a href="#juegos">Juegos</a><a href="#trucos">Trucos para memorizar</a>
+  </nav>
+</header>
+
+<main>
+<!-- LABORATORIO -->
+<section id="v-lab">
+  <h2>Experimenta antes de memorizar</h2>
+  <p class="lead">Cuando ves la física moverse, la recuerdas mejor. Arrastra las cargas y observa cómo nacen las líneas de campo en las positivas y mueren en las negativas.</p>
+  <div class="row" style="margin-bottom:16px"><span style="color:var(--mute);font-size:14px">Ir a:</span><button data-go="secCirc">Circuitos de capacitores</button><button data-go="secEx">Ejercicios de circuitos</button><button data-go="secDiel">Ejercicios con dieléctricos</button></div>
+  <div class="two">
+    <div>
+      <div class="fig" id="fieldFig"><canvas id="field"></canvas><div class="hint">Arrastra una carga · doble clic para cambiar su signo</div></div>
+      <div class="row" style="margin-top:10px">
+        <button class="r" id="addP">+ carga positiva</button><button class="b" id="addN">+ carga negativa</button>
+        <button id="preDip">Dipolo</button><button id="preEq">Dos iguales</button><button id="clr">Limpiar</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Lo que estás viendo</h3>
+      <p id="fieldInfo">Mueve el cursor sobre el campo para medir E con una carga de prueba q₀ (+).</p>
+      <ul style="padding-left:20px">
+        <li>Las líneas <b>nunca se cruzan</b>: E tiene una sola dirección en cada punto.</li>
+        <li>Donde están <b>más juntas</b>, el campo es <b>más intenso</b>.</li>
+        <li>Salen del <span class="pos">+</span> y entran al <span class="neg">−</span>.</li>
+        <li>Compara “Dos iguales” (repulsión: las líneas se esquivan) con “Dipolo” (atracción: las líneas se unen).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 style="margin-top:48px">Ley de Coulomb en vivo</h2>
+  <div class="two">
+    <div class="fig" style="min-height:300px"><svg id="coul"></svg></div>
+    <div class="card">
+      <label>q₁ = <b id="q1v"></b> μC<input type="range" id="q1" min="-10" max="10" step="1" value="4"></label>
+      <label>q₂ = <b id="q2v"></b> μC<input type="range" id="q2" min="-10" max="10" step="1" value="-3"></label>
+      <label>r = <b id="rv"></b> cm<input type="range" id="r" min="2" max="100" step="1" value="30"></label>
+      <div class="big" id="Fout"></div><div id="Ftype"></div>
+      <div class="steps" id="Fsteps"></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:48px" id="secCirc">Constructor de circuitos de capacitores</h2>
+  <p class="lead">Cada grupo puede ser <b>en serie</b> o <b>en paralelo</b> y puede llevar capacitores u otros grupos adentro: así armas los circuitos mixtos. El diagrama y los resultados cambian al instante.</p>
+  <div class="row" style="margin-bottom:12px"><span style="color:var(--mute);font-size:14px">Ejemplos:</span><button data-pre="s">Serie</button><button data-pre="p">Paralelo</button><button data-pre="m1">Mixto</button><button data-pre="m2">Mixto doble</button></div>
+  <div class="two">
+    <div>
+      <div class="circ" id="bSvg"></div>
+      <div class="row" style="gap:24px;margin:14px 0"><div><span class="tag">C equivalente</span><div class="big" id="bCeq"></div></div><div><span class="tag">Carga total</span><div class="big" id="bQ" style="font-size:28px"></div></div><div><span class="tag">Energía total</span><div class="big" id="bU" style="font-size:28px"></div></div></div>
+      <div class="scroll"><table id="bTab"></table></div>
+    </div>
+    <div class="card">
+      <label>Voltaje de la batería (V)<input id="bV" type="number" value="12" min="0" style="width:100%;margin:6px 0 14px"></label>
+      <div id="ed"></div>
+      <div class="row" style="margin-top:14px"><button class="p" id="testMine">Ponme a prueba con este circuito</button><button id="showSteps">Ver solución paso a paso</button></div>
+      <div class="steps" id="bSteps" hidden></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:48px" id="secEx">Ejercicios de circuitos</h2>
+  <p class="lead">De fácil a difícil: serie, paralelo y luego mixtos. Escribe tus respuestas (redondea a 2 decimales, se acepta un margen de ±2 %) y presiona <b>Revisar</b>. Te marca qué está bien, qué está mal y te enseña la solución paso a paso.</p>
+  <div class="card" id="exC"></div>
+
+  <h2 style="margin-top:48px" id="secDiel">Ejercicios de capacitores con dieléctricos</h2>
+  <p class="lead">Fíjate cómo están acomodados los bloques: <b>lado a lado</b> se reparten el área y funcionan <b>en paralelo</b> (se suman); <b>apilados en capas</b> se reparten la distancia d y funcionan <b>en serie</b> (se suman los inversos).</p>
+  <div class="card" id="exD"></div>
+</section>
+
+<!-- TEMAS -->
+<section id="v-temas">
+  <h2>Aprende por bloques</h2>
+  <p class="lead">Cada tema es un “bloque” corto (técnica de <b>chunking</b>). Lee, cierra los ojos, y responde la pregunta de <b>recuerdo activo</b> antes de ver la respuesta. Al final, usa la técnica Feynman.</p>
+  <div id="topics"></div>
+  <div class="card" style="margin-top:24px">
+    <h3>Técnica Feynman: explícalo como a un niño de 10 años</h3>
+    <div class="row" style="margin-bottom:10px"><select id="feyT"></select></div>
+    <textarea id="feyTxt" placeholder="Escribe con tus palabras, sin copiar…"></textarea>
+    <p style="font-size:14px;color:var(--mute)">Ideas clave que deberías mencionar (se iluminan al escribirlas):</p>
+    <div class="kw" id="feyKw"></div>
+  </div>
+</section>
+
+<!-- FORMULAS -->
+<section id="v-formulas">
+  <h2>Fórmulas de la unidad</h2>
+  <p class="lead">Toca una tarjeta para ocultarla y ponte a prueba: ¿puedes escribirla de memoria y decir las unidades de cada letra?</p>
+  <div class="row" style="margin-bottom:16px"><button id="hideAll">Modo examen: ocultar todas</button><button id="showAll">Mostrar todas</button></div>
+  <div class="grid" id="fgrid"></div>
+  <h3 style="margin-top:32px">Partículas del átomo</h3>
+  <div class="scroll"><table><tr><th>Partícula</th><th>Carga</th><th>Masa</th></tr>
+  <tr><td>Electrón</td><td class="n neg">−1.6 × 10⁻¹⁹ C</td><td class="n">9.1 × 10⁻³¹ kg</td></tr>
+  <tr><td>Protón</td><td class="n pos">+1.6 × 10⁻¹⁹ C</td><td class="n">1.67 × 10⁻²⁷ kg</td></tr>
+  <tr><td>Neutrón</td><td class="n">0</td><td class="n">1.67 × 10⁻²⁷ kg</td></tr></table></div>
+</section>
+
+<!-- TARJETAS -->
+<section id="v-tarjetas">
+  <h2>Tarjetas con repetición espaciada</h2>
+  <p class="lead">Sistema Leitner: cada tarjeta vive en una caja del 1 al 5. Si la sabes, sube de caja y la vuelves a ver más tarde (1, 2, 4, 7 días). Si fallas, regresa a la caja 1. Así repasas justo antes de olvidar.</p>
+  <div class="boxes" id="boxes"></div>
+  <div class="row" style="justify-content:center;margin-bottom:12px"><button id="modeDue" class="p">Repasar pendientes</button><button id="modeAll">Practicar todas</button></div>
+  <div class="flash">
+    <div class="fc" id="fc"><div class="side front"><small id="fcTopic"></small><div id="fcQ"></div><p style="font-size:14px;color:var(--mute);margin-top:16px">Piensa tu respuesta y toca para voltear</p></div><div class="side back"><div id="fcA"></div></div></div>
+    <div class="row" style="justify-content:center;margin-top:16px" id="fcBtns">
+      <button class="r" data-g="0">No la sabía</button><button data-g="1">Dudé</button><button class="g" data-g="2">¡La sabía!</button>
+    </div>
+    <p id="fcLeft" style="text-align:center;color:var(--mute)"></p>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="v-quiz">
+  <h2>Quiz intercalado</h2>
+  <p class="lead">Las preguntas mezclan temas a propósito (práctica <b>intercalada</b>): obliga a tu cerebro a decidir qué idea usar, como en el examen.</p>
+  <div class="card" style="max-width:760px">
+    <div class="row" style="justify-content:space-between"><span class="tag" id="qTopic"></span><span id="qScore" style="color:var(--mute)"></span></div>
+    <h3 id="qQ" style="margin-top:12px"></h3><div id="qOpts"></div><div id="qExp" class="steps" hidden></div>
+    <div class="row" style="margin-top:12px"><button class="p" id="qNext" hidden>Siguiente</button></div>
+  </div>
+</section>
+
+<!-- JUEGOS -->
+<section id="v-juegos">
+  <h2>Juegos de memoria</h2>
+  <div class="two">
+    <div class="card">
+      <h3>Une la fórmula con su nombre</h3>
+      <p style="color:var(--mute);font-size:15px">Toca una fórmula y después su significado. Tiempo: <b id="mT">0</b> s</p>
+      <div class="match" id="match"></div>
+      <button style="margin-top:12px" id="mNew">Nueva ronda</button>
+    </div>
+    <div class="card cloze">
+      <h3>Completa la ley</h3>
+      <p style="color:var(--mute);font-size:15px">Toca las palabras en orden para llenar los huecos.</p>
+      <p id="clz" style="font-size:18px"></p><div class="bank" id="bank"></div>
+      <div class="row" style="margin-top:12px"><button id="clzReset">Reintentar</button><button class="p" id="clzNext">Otra ley</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUCOS -->
+<section id="v-trucos">
+  <h2>Trucos para memorizar</h2>
+  <p class="lead">Mnemotecnias, imágenes y frases absurdas: entre más rara la imagen, más se pega. Léelas en voz alta y luego tápalas.</p>
+  <div class="grid" id="mn"></div>
+  <div class="card" style="margin-top:24px">
+    <h3>Tu plan de estudio recomendado (30 min al día)</h3>
+    <ol style="padding-left:20px;margin:0">
+      <li><b>5 min · Laboratorio:</b> juega con una simulación del tema del día.</li>
+      <li><b>10 min · Aprender:</b> un bloque, con su pregunta de recuerdo activo.</li>
+      <li><b>10 min · Tarjetas pendientes</b> (repetición espaciada).</li>
+      <li><b>5 min · Quiz o juego</b> y explica un tema con la técnica Feynman.</li>
+    </ol>
+    <p style="color:var(--mute);font-size:14px">Usa el botón ⏱ de arriba para hacer un pomodoro: 25 minutos de enfoque, 5 de descanso.</p>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem('fis3_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('fis3_'+k,JSON.stringify(v))}catch(e){}}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800)};
+
+/* ---------- XP ---------- */
+let xp=store.get('xp',0);
+const drawXP=()=>{const lv=Math.floor(xp/100)+1;$('#lvl').textContent='Nivel '+lv;$('#xpn').textContent=xp+' XP';$('#xpbar').style.width=(xp%100)+'%'};
+const addXP=n=>{const before=Math.floor(xp/100);xp+=n;store.set('xp',xp);drawXP();if(Math.floor(xp/100)>before)toast('¡Subiste a nivel '+(Math.floor(xp/100)+1)+'!')};
+drawXP();
+
+/* ---------- Pomodoro ---------- */
+let pomoLeft=1500,pomoOn=false,pomoWork=true,pomoI;
+const pomoDraw=()=>{$('#pomo').textContent=String(Math.floor(pomoLeft/60)).padStart(2,'0')+':'+String(pomoLeft%60).padStart(2,'0')};
+$('#pomoBtn').onclick=()=>{pomoOn=!pomoOn;if(pomoOn){pomoI=setInterval(()=>{pomoLeft--;if(pomoLeft<=0){pomoWork=!pomoWork;pomoLeft=pomoWork?1500:300;toast(pomoWork?'¡A estudiar 25 min!':'Descanso de 5 min');if(!pomoWork)addXP(20)}pomoDraw()},1000);toast('Pomodoro iniciado')}else{clearInterval(pomoI);toast('Pomodoro en pausa')}};
+
+/* ---------- Routing ---------- */
+const views=['lab','temas','formulas','tarjetas','quiz','juegos','trucos'];
+const route=()=>{let h=location.hash.slice(1);if(!views.includes(h))h='lab';views.forEach(v=>$('#v-'+v).classList.toggle('on',v===h));$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));if(h==='lab')requestAnimationFrame(drawField)};
+addEventListener('hashchange',route);
+
+/* ---------- Field lines ---------- */
+const cv=$('#field'),ctx=cv.getContext('2d');let W=0,H=0,dpr=1;
+let charges=[{x:.33,y:.5,q:1},{x:.67,y:.5,q:-1}];let mouse=null,drag=null;
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=v=>{probe.style.color='var('+v+')';return getComputedStyle(probe).color||'#888'};
+function Ef(x,y){let ex=0,ey=0;for(const c of charges){const dx=x-c.x*W,dy=y-c.y*H,r2=dx*dx+dy*dy+1,r=Math.sqrt(r2);ex+=c.q*dx/(r2*r);ey+=c.q*dy/(r2*r)}return[ex,ey]}
+function drawField(){
+  const b=cv.getBoundingClientRect();dpr=devicePixelRatio||1;W=b.width;H=b.height;if(!W)return;
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  const pos=css('--pos'),neg=css('--neg'),spark=css('--spark'),mute=css('--mute');
+  const srcs=charges.filter(c=>c.q>0).length?charges.filter(c=>c.q>0):charges;
+  const dir=charges.some(c=>c.q>0)?1:-1;
+  ctx.lineWidth=1.4;ctx.strokeStyle=mute;
+  for(const s of srcs){const n=16;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;let x=s.x*W+Math.cos(a)*10,y=s.y*H+Math.sin(a)*10;
+    ctx.beginPath();ctx.moveTo(x,y);let arrowAt=0;
+    for(let k=0;k<900;k++){const[ex,ey]=Ef(x,y),m=Math.hypot(ex,ey)||1;x+=dir*3*ex/m;y+=dir*3*ey/m;ctx.lineTo(x,y);
+      if(k===60){arrowAt=[x,y,dir*ex/m,dir*ey/m]}
+      if(x<-50||y<-50||x>W+50||y>H+50)break;
+      if(charges.some(c=>c.q*dir<0&&Math.hypot(x-c.x*W,y-c.y*H)<9))break}
+    ctx.stroke();
+    if(arrowAt){const[ax,ay,ux,uy]=arrowAt;ctx.save();ctx.fillStyle=spark;ctx.beginPath();ctx.moveTo(ax+ux*7,ay+uy*7);ctx.lineTo(ax-uy*5-ux*4,ay+ux*5-uy*4);ctx.lineTo(ax+uy*5-ux*4,ay-ux*5-uy*4);ctx.fill();ctx.restore()}}}
+  for(const c of charges){const X=c.x*W,Y=c.y*H,g=ctx.createRadialGradient(X-5,Y-6,2,X,Y,20);const col=c.q>0?pos:neg;g.addColorStop(0,'#fff');g.addColorStop(.35,col);g.addColorStop(1,col);
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(X,Y,18,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='700 22px Space Grotesk,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(c.q>0?'+':'−',X,Y+1)}
+  if(mouse&&!drag){const[ex,ey]=Ef(mouse.x,mouse.y),m=Math.hypot(ex,ey);if(m>0){const L=Math.min(60,8+Math.log10(1+m*1e6)*10);ctx.strokeStyle=spark;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(mouse.x,mouse.y);ctx.lineTo(mouse.x+ex/m*L,mouse.y+ey/m*L);ctx.stroke();
+    ctx.fillStyle=spark;ctx.beginPath();ctx.arc(mouse.x,mouse.y,5,0,7);ctx.fill();
+    $('#fieldInfo').innerHTML='La flecha amarilla es la fuerza sobre una carga de prueba <b>q₀ positiva</b> en ese punto: apunta igual que <b>E = F / q₀</b>. Intensidad relativa: <b>'+(m*1e4).toFixed(2)+'</b>.'}}
+}
+const fig=$('#fieldFig');const ro=new ResizeObserver(drawField);ro.observe(fig);
+const pt=e=>{const b=cv.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}};
+const hit=p=>charges.find(c=>Math.hypot(c.x*W-p.x,c.y*H-p.y)<24);
+cv.addEventListener('pointerdown',e=>{const p=pt(e);drag=hit(p);if(drag)cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{const p=pt(e);mouse=p;if(drag){drag.x=Math.min(.97,Math.max(.03,p.x/W));drag.y=Math.min(.95,Math.max(.05,p.y/H))}drawField()});
+cv.addEventListener('pointerup',()=>{drag=null});cv.addEventListener('pointerleave',()=>{mouse=null;drawField()});
+cv.addEventListener('dblclick',e=>{const c=hit(pt(e));if(c){c.q*=-1;drawField()}});
+const add=q=>{if(charges.length>=6){toast('Máximo 6 cargas');return}charges.push({x:.2+Math.random()*.6,y:.2+Math.random()*.6,q});drawField()};
+$('#addP').onclick=()=>add(1);$('#addN').onclick=()=>add(-1);
+$('#preDip').onclick=()=>{charges=[{x:.33,y:.5,q:1},{x:.67,y:.5,q:-1}];drawField()};
+$('#preEq').onclick=()=>{charges=[{x:.33,y:.5,q:1},{x:.67,y:.5,q:1}];drawField()};
+$('#clr').onclick=()=>{charges=[{x:.5,y:.5,q:1}];drawField()};
+
+/* ---------- Coulomb ---------- */
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+const sci=v=>{if(v===0)return'0';const e=Math.floor(Math.log10(Math.abs(v)));const m=v/10**e;return(Math.abs(e)<3?v.toPrecision(3):m.toFixed(2)+' × 10'+sup(e))};
+function coul(){
+  const q1=+$('#q1').value,q2=+$('#q2').value,r=+$('#r').value;
+  $('#q1v').textContent=q1;$('#q2v').textContent=q2;$('#rv').textContent=r;
+  const F=9e9*Math.abs(q1*1e-6*q2*1e-6)/(r/100)**2;
+  $('#Fout').textContent='F = '+sci(F)+' N';
+  const t=q1*q2>0?'<b class="pos">Repulsión</b>: cargas del mismo signo se repelen':q1*q2<0?'<b class="neg">Atracción</b>: cargas de signo contrario se atraen':'Sin fuerza: una carga es cero';
+  $('#Ftype').innerHTML=t;
+  $('#Fsteps').innerHTML='F = k·|q₁·q₂| / r²<br>F = (9×10⁹)(|'+q1+'×10⁻⁶ · '+q2+'×10⁻⁶|) / ('+(r/100).toFixed(2)+')²<br>F = <b>'+sci(F)+' N</b><br><span style="color:var(--mute)">Prueba: duplica r y verás que F se hace 4 veces menor (ley del inverso del cuadrado).</span>';
+  const s=$('#coul'),Wd=s.clientWidth,Hd=s.clientHeight;if(!Wd)return;
+  const cx=Wd/2,gap=Math.min(Wd*.38,30+r*(Wd*.35-30)/100),x1=cx-gap,x2=cx+gap,y=Hd/2;
+  const L=q1*q2===0?0:Math.min(Wd*.2,14+Math.log10(1+F)*28),sgn=q1*q2>0?-1:1;
+  const col=q=>q>0?'var(--pos)':q<0?'var(--neg)':'var(--mute)',rad=q=>14+Math.abs(q)*1.8;
+  const arrow=(x,d)=>L?`<line x1="${x}" y1="${y}" x2="${x+d*L}" y2="${y}" stroke="var(--spark)" stroke-width="5" stroke-linecap="round"/><polygon points="${x+d*(L+10)},${y} ${x+d*L},${y-8} ${x+d*L},${y+8}" fill="var(--spark)"/>`:'';
+  s.innerHTML=`<line x1="${x1}" y1="${y+60}" x2="${x2}" y2="${y+60}" stroke="var(--mute)" stroke-dasharray="4 4"/><text x="${cx}" y="${y+82}" fill="var(--mute)" font-size="14" text-anchor="middle">r = ${r} cm</text>`
+   +arrow(x1+(sgn>0?rad(q1):-rad(q1)),sgn)+arrow(x2+(sgn>0?-rad(q2):rad(q2)),-sgn)
+   +[[x1,q1],[x2,q2]].map(([x,q])=>`<circle cx="${x}" cy="${y}" r="${rad(q)}" fill="${col(q)}"/><text x="${x}" y="${y+7}" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">${q>0?'+':q<0?'−':'0'}</text><text x="${x}" y="${y-rad(q)-10}" fill="var(--ink)" font-size="14" text-anchor="middle">${q} μC</text>`).join('');
+}
+['q1','q2','r'].forEach(i=>$('#'+i).addEventListener('input',coul));const ro2=new ResizeObserver(coul);ro2.observe($('#coul'));
+
+/* ---------- Motor de circuitos de capacitores ---------- */
+$$('[data-go]').forEach(b=>b.onclick=()=>$('#'+b.dataset.go).scrollIntoView({behavior:'smooth'}));
+const SUB='₀₁₂₃₄₅₆₇₈₉',sub=s=>String(s).replace(/\d/g,d=>SUB[d]);
+const fmt=v=>{if(!isFinite(v))return'—';const a=Math.abs(v);return String(+(a>=100?v.toFixed(1):a>=1?v.toFixed(3):v.toPrecision(3)))};
+const L=v=>({v}),S=(...ch)=>({t:'s',ch}),P=(...ch)=>({t:'p',ch});
+const clone=n=>n.t?{t:n.t,ch:n.ch.map(clone)}:{v:n.v};
+function analyze(root,V){
+  const leaves=[],steps=[];let k=0;
+  const name=n=>{if(!n.t){n.idx=++k;n.n='C'+sub(n.idx);leaves.push(n);n.nums=[n.idx];return}n.ch.forEach(name);n.nums=n.ch.flatMap(c=>c.nums);n.n='C'+sub(n.nums.join(''))};
+  name(root);if(root.t)root.n='C<sub>eq</sub>';
+  const bad=leaves.some(l=>!(l.v>0))||JSON.stringify(root).includes('"ch":[]');
+  if(bad)return{bad:true,leaves};
+  const red=n=>{if(!n.t){n.c=n.v;return}n.ch.forEach(red);
+    if(n.ch.length===1){n.c=n.ch[0].c;return}
+    if(n.t==='p'){n.c=n.ch.reduce((a,c)=>a+c.c,0);steps.push(`<b>Paralelo</b> (se suman directo): ${n.n} = ${n.ch.map(c=>c.n).join(' + ')} = ${n.ch.map(c=>fmt(c.c)).join(' + ')} = <b>${fmt(n.c)} μF</b>`)}
+    else{n.c=1/n.ch.reduce((a,c)=>a+1/c.c,0);steps.push(`<b>Serie</b> (se suman los inversos): 1/${n.n} = ${n.ch.map(c=>'1/'+c.n).join(' + ')} = ${n.ch.map(c=>'1/'+fmt(c.c)).join(' + ')} = ${fmt(1/n.c)} → ${n.n} = <b>${fmt(n.c)} μF</b>`)}};
+  red(root);if(!root.t)root.n=root.n;
+  root.V=V;root.Q=root.c*V;
+  steps.push(`<b>Carga total:</b> Q = C<sub>eq</sub>·V = (${fmt(root.c)} μF)(${fmt(V)} V) = <b>${fmt(root.Q)} μC</b>`);
+  const dist=n=>{if(!n.t||n.ch.length<1)return;
+    if(n.t==='s'){steps.push(`En <b>serie</b> todos llevan la misma carga que ${n.n}: Q = <b>${fmt(n.Q)} μC</b> en ${n.ch.map(c=>c.n).join(', ')}`);
+      n.ch.forEach(c=>{c.Q=n.Q;c.V=c.Q/c.c;steps.push(`V de ${c.n} = Q / C = ${fmt(c.Q)} / ${fmt(c.c)} = <b>${fmt(c.V)} V</b>`)})}
+    else{steps.push(`En <b>paralelo</b> todos tienen el mismo voltaje que ${n.n}: V = <b>${fmt(n.V)} V</b> en ${n.ch.map(c=>c.n).join(', ')}`);
+      n.ch.forEach(c=>{c.V=n.V;c.Q=c.c*c.V;steps.push(`Q de ${c.n} = C·V = (${fmt(c.c)})(${fmt(c.V)}) = <b>${fmt(c.Q)} μC</b>`)})}
+    n.ch.forEach(dist)};
+  dist(root);
+  leaves.forEach(l=>{l.U=.5*l.c*l.V*l.V;steps.push(`Energía de ${l.n}: U = ½·C·V² = ½(${fmt(l.c)})(${fmt(l.V)})² = <b>${fmt(l.U)} μJ</b>`)});
+  root.U=.5*root.c*V*V;
+  steps.push(`<b>Energía total:</b> U = ½·C<sub>eq</sub>·V² = ½(${fmt(root.c)})(${fmt(V)})² = <b>${fmt(root.U)} μJ</b> (comprueba: es la suma de las energías de cada capacitor)`);
+  return{root,leaves,steps,ceq:root.c,Q:root.Q,U:root.U}}
+
+/* diagrama del circuito */
+function circuitSVG(root,V,showVals=true){
+  const lay=n=>{if(!n.t){n._w=80;n._h=80;return}n.ch.forEach(lay);
+    if(n.t==='s'||n.ch.length<2){n._w=n.ch.reduce((a,c)=>a+c._w,0)||40;n._h=Math.max(80,...n.ch.map(c=>c._h))}
+    else{n._w=Math.max(...n.ch.map(c=>c._w))+40;n._h=n.ch.reduce((a,c)=>a+c._h,0)}};
+  let o='';const ln=(a,b,c,d)=>o+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`;
+  const dr=(n,x,y)=>{const m=y+n._h/2;
+    if(!n.t){ln(x,m,x+35,m);ln(x+45,m,x+80,m);o+=`<line x1="${x+35}" y1="${m-17}" x2="${x+35}" y2="${m+17}" stroke-width="4"/><line x1="${x+45}" y1="${m-17}" x2="${x+45}" y2="${m+17}" stroke-width="4"/><text x="${x+40}" y="${m-25}" text-anchor="middle" font-weight="700" stroke="none" fill="currentColor">${n.n||'C'}</text>`+(showVals?`<text x="${x+40}" y="${m+36}" text-anchor="middle" font-size="13" stroke="none" fill="currentColor">${fmt(n.v)} μF</text>`:'');return}
+    if(!n.ch.length){ln(x,m,x+40,m);return}
+    if(n.t==='s'||n.ch.length<2){let cx=x;n.ch.forEach(c=>{const cy=y+(n._h-c._h)/2;dr(c,cx,cy);cx+=c._w});if(cx<x+n._w)ln(cx,m,x+n._w,m);return}
+    const pad=20,mids=[];let cy=y;n.ch.forEach(c=>{const cx=x+pad+(n._w-2*pad-c._w)/2,cm=cy+c._h/2;dr(c,cx,cy);mids.push(cm);ln(x+pad,cm,cx,cm);ln(cx+c._w,cm,x+n._w-pad,cm);cy+=c._h});
+    ln(x+pad,mids[0],x+pad,mids.at(-1));ln(x+n._w-pad,mids[0],x+n._w-pad,mids.at(-1));ln(x,m,x+pad,m);ln(x+n._w-pad,m,x+n._w,m);
+    o+=`<circle cx="${x+pad}" cy="${m}" r="3.5" fill="currentColor"/><circle cx="${x+n._w-pad}" cy="${m}" r="3.5" fill="currentColor"/>`};
+  lay(root);const M=34,w=Math.max(root._w,160),bx=M+(w-root._w)/2,mid=M+root._h/2,bot=M+root._h+30,cx=M+w/2;
+  if(bx>M){ln(M,mid,bx,mid);ln(bx+root._w,mid,M+w,mid)}
+  dr(root,bx,M);
+  ln(M,mid,M,bot);ln(M+w,mid,M+w,bot);ln(M,bot,cx-6,bot);ln(cx+6,bot,M+w,bot);
+  o+=`<line x1="${cx-6}" y1="${bot-20}" x2="${cx-6}" y2="${bot+20}" stroke-width="3"/><line x1="${cx+6}" y1="${bot-10}" x2="${cx+6}" y2="${bot+10}" stroke-width="6"/><text x="${cx-20}" y="${bot-12}" font-size="14" text-anchor="end" stroke="none" fill="var(--pos)" font-weight="700">+</text><text x="${cx}" y="${bot+40}" text-anchor="middle" font-weight="700" stroke="none" fill="currentColor">V = ${fmt(V)} V</text>`;
+  return`<svg viewBox="0 0 ${w+2*M} ${bot+52}" font-family="Inter,sans-serif" font-size="15" stroke="currentColor" stroke-width="2" fill="none" role="img" aria-label="Diagrama del circuito">${o}</svg>`}
+
+/* ---------- Constructor ---------- */
+const presets={s:()=>S(L(6),L(3),L(2)),p:()=>P(L(2),L(4),L(6)),m1:()=>S(L(6),P(L(2),L(4))),m2:()=>S(P(L(1),L(2)),P(L(3),L(3)))};
+let bTree=presets.m1();
+const getN=p=>p===''?bTree:p.split('.').reduce((n,i)=>n.ch[+i],bTree);
+const parentOf=p=>{const a=p.split('.');const i=+a.pop();return[getN(a.join('.')),i]};
+function renderEd(){
+  const r=(n,p,d)=>n.t?`<div class="grp g-${n.t}"><div class="gh"><select data-act="type" data-p="${p}" aria-label="Tipo de conexión"><option value="s"${n.t==='s'?' selected':''}>Grupo en serie</option><option value="p"${n.t==='p'?' selected':''}>Grupo en paralelo</option></select><button data-act="addC" data-p="${p}">+ capacitor</button>${d<2?`<button data-act="addG" data-p="${p}">+ subgrupo</button>`:''}${p!==''?`<button data-act="del" data-p="${p}" aria-label="Borrar grupo">×</button>`:''}</div>${n.ch.map((c,i)=>r(c,p===''?''+i:p+'.'+i,d+1)).join('')||'<p style="color:var(--mute);font-size:14px;margin:4px">Grupo vacío: agrega un capacitor</p>'}</div>`
+    :`<div class="leaf"><b style="width:34px">${n.n||'C'}</b><input type="number" min="0" step="any" value="${n.v}" data-act="val" data-p="${p}" aria-label="Capacitancia"> μF <button data-act="del" data-p="${p}" aria-label="Borrar capacitor">×</button></div>`;
+  $('#ed').innerHTML=r(bTree,'',0)}
+let bRes=null;
+function buildCalc(re){
+  const V=+$('#bV').value||0;bRes=analyze(bTree,V);if(re)renderEd();
+  if(bRes.bad){$('#bCeq').textContent='—';$('#bQ').textContent='—';$('#bU').textContent='—';$('#bTab').innerHTML='<tr><td>Revisa: hay un grupo vacío o un capacitor sin valor.</td></tr>';$('#bSvg').innerHTML='';return}
+  $('#bSvg').innerHTML=circuitSVG(bTree,V);
+  $('#bCeq').textContent=fmt(bRes.ceq)+' μF';$('#bQ').textContent=fmt(bRes.Q)+' μC';$('#bU').textContent=fmt(bRes.U)+' μJ';
+  $('#bTab').innerHTML='<tr><th>Capacitor</th><th>C</th><th>Q</th><th>V</th><th>U</th></tr>'+bRes.leaves.map(l=>`<tr><td><b>${l.n}</b></td><td class="n">${fmt(l.c)} μF</td><td class="n">${fmt(l.Q)} μC</td><td class="n">${fmt(l.V)} V</td><td class="n">${fmt(l.U)} μJ</td></tr>`).join('');
+  if(!$('#bSteps').hidden)$('#bSteps').innerHTML='<ol>'+bRes.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol>'}
+$('#ed').addEventListener('input',e=>{if(e.target.dataset.act==='val'){getN(e.target.dataset.p).v=parseFloat(e.target.value);buildCalc(false)}});
+$('#ed').addEventListener('change',e=>{if(e.target.dataset.act==='type'){getN(e.target.dataset.p).t=e.target.value;buildCalc(true)}});
+$('#ed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.p,a=b.dataset.act,n=getN(p);
+  if(a==='addC'){if(bRes&&bRes.leaves.length>=9){toast('Máximo 9 capacitores');return}n.ch.push(L(2))}
+  if(a==='addG'){if(bRes&&bRes.leaves.length>=8){toast('Máximo 9 capacitores');return}n.ch.push(n.t==='s'?P(L(2),L(4)):S(L(3),L(6)))}
+  if(a==='del'){const[par,i]=parentOf(p);par.ch.splice(i,1)}
+  buildCalc(true)});
+$('#bV').oninput=()=>buildCalc(false);
+$$('[data-pre]').forEach(b=>b.onclick=()=>{bTree=presets[b.dataset.pre]();buildCalc(true)});
+$('#showSteps').onclick=()=>{$('#bSteps').hidden=!$('#bSteps').hidden;buildCalc(false)};
+buildCalc(true);
+
+/* ---------- Componente de ejercicios ---------- */
+const pk=r=>a=>r?a[Math.random()*a.length|0]:a[0];
+let done=store.get('exdone',{});
+function exercises(box,key,gens){
+  let idx=0,ex=null,cust=null;const G=()=>idx<0?cust:gens[idx];
+  const chips=()=>gens.map((g,i)=>`<button data-i="${i}" class="${i===idx?'on':''}">${done[key+i]?'✓ ':''}${i+1}. ${g.name}</button>`).join('')+(cust?`<button data-i="-1" class="${idx<0?'on':''}">★ Tu circuito</button>`:'');
+  const field=f=>`<div class="fld"><label for="${key}-${f.k}">${f.label}</label><div class="u"><input class="ans-in" id="${key}-${f.k}" data-k="${f.k}" inputmode="decimal" autocomplete="off"><span>${f.unit}</span></div><div class="fb" id="${key}-${f.k}-fb"></div></div>`;
+  const cell=f=>`<td><div class="u" style="display:flex;gap:4px;align-items:center"><input class="ans-in" id="${key}-${f.k}" data-k="${f.k}" inputmode="decimal" autocomplete="off" aria-label="${f.label}"><span style="font-size:13px">${f.unit}</span></div><div class="fb" id="${key}-${f.k}-fb"></div></td>`;
+  function show(rand){ex=G().gen(pk(rand));if(idx<0)ex.custom=1;
+    box.innerHTML=`<div class="chips">${chips()}</div>
+     <div class="row"><span class="lv lv-${G().lv}">${['','Fácil','Medio','Difícil'][G().lv]}</span><h3 style="margin:0">${ex.title}</h3></div>
+     <p>${ex.text}</p><div class="${ex.iso?'iso':'circ'}">${ex.fig}</div>
+     <div class="fields">${ex.fields.map(field).join('')}</div>
+     ${ex.table?`<div class="scroll"><table><tr><th>Capacitor</th>${ex.table.cols.map(c=>`<th>${c}</th>`).join('')}</tr>${ex.table.rows.map(r=>`<tr><td><b>${r.name}</b></td>${r.cells.map(cell).join('')}</tr>`).join('')}</table></div>`:''}
+     <div class="row" style="margin-top:14px"><button class="p" data-a="check">Revisar mis respuestas</button><button data-a="sol">Ver solución</button><button data-a="new">Mismo tipo, otros valores</button><button data-a="next">Siguiente ejercicio →</button></div>
+     <div id="${key}-res" style="margin-top:12px;font-weight:600"></div><div class="steps sol" id="${key}-sol" hidden><b>Solución paso a paso</b><ol>${ex.steps.map(s=>'<li>'+s+'</li>').join('')}</ol></div>`}
+  function all(){return ex.fields.concat(ex.table?ex.table.rows.flatMap(r=>r.cells):[])}
+  function check(){let ok=0,tot=0;all().forEach(f=>{tot++;const inp=box.querySelector('#'+key+'-'+f.k),fb=box.querySelector('#'+key+'-'+f.k+'-fb'),raw=inp.value.trim().replace(',','.'),u=parseFloat(raw);
+      const good=raw!==''&&isFinite(u)&&Math.abs(u-f.v)<=Math.max(Math.abs(f.v)*.02,.011);
+      inp.classList.toggle('good',good);inp.classList.toggle('bad',!good);fb.className='fb '+(good?'good':'bad');
+      fb.textContent=good?'✓ Correcto':(raw===''?'Sin respuesta · ':'✗ ')+'Era '+fmt(f.v)+' '+f.unit;if(good)ok++});
+    box.querySelector('#'+key+'-res').innerHTML=ok===tot?`<span class="ok">¡Todo correcto! ${ok}/${tot} 🎉</span>`:`<span>${ok} de ${tot} correctas. Revisa la solución para ver dónde te equivocaste.</span>`;
+    box.querySelector('#'+key+'-sol').hidden=false;
+    if(!ex.scored){ex.scored=1;addXP(ok*2+(ok===tot?10:0));if(ok===tot&&!done[key+idx]&&!ex.custom){done[key+idx]=1;store.set('exdone',done);box.querySelector('.chips').innerHTML=chips()}}}
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.i!==undefined){idx=+b.dataset.i;show(false)}
+    const a=b.dataset.a;if(a==='check')check();if(a==='sol')box.querySelector('#'+key+'-sol').hidden=false;
+    if(a==='new'){if(idx<0){toast('Cambia los valores en el constructor y vuelve a presionar “Ponme a prueba”');return}show(true)}if(a==='next'){idx=idx<0?0:(idx+1)%gens.length;show(false)}});
+  box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.ans-in'))check()});
+  show(false);
+  return{custom(g){cust={name:'Tu circuito',lv:2,gen:()=>g};idx=-1;show(false)}}}
+
+/* ---------- Ejercicios de circuitos ---------- */
+function circEx(tree,V,title){
+  const r=analyze(tree,V);
+  return{title,text:`Una batería de <b>${fmt(V)} V</b> alimenta el circuito. Calcula la capacitancia equivalente, la carga total, la energía total, y la carga, el voltaje y la energía de cada capacitor.`,
+    fig:circuitSVG(tree,V),
+    fields:[{k:'ceq',label:'C equivalente',unit:'μF',v:r.ceq},{k:'qt',label:'Carga total Q',unit:'μC',v:r.Q},{k:'ut',label:'Energía total U',unit:'μJ',v:r.U}],
+    table:{cols:['Carga Q','Voltaje V','Energía U'],rows:r.leaves.map(l=>({name:l.n,cells:[{k:'q'+l.idx,label:'Q de '+l.n,unit:'μC',v:l.Q},{k:'v'+l.idx,label:'V de '+l.n,unit:'V',v:l.V},{k:'u'+l.idx,label:'U de '+l.n,unit:'μJ',v:l.U}]}))},
+    steps:r.steps}}
+const cg=(name,lv,sets,Vs,build)=>({name,lv,gen:p=>{const v=p(sets);return circEx(build(...v),p(Vs),name)}});
+const circGens=[
+  cg('Serie con 2',1,[[6,3],[4,12],[10,15],[2,2]],[12,9,24,6],(a,b)=>S(L(a),L(b))),
+  cg('Paralelo con 2',1,[[2,4],[3,5],[6,10],[1,7]],[10,12,6,20],(a,b)=>P(L(a),L(b))),
+  cg('Serie con 3',1,[[6,3,2],[12,6,4],[4,4,2]],[12,24,18],(a,b,c)=>S(L(a),L(b),L(c))),
+  cg('Paralelo con 3',2,[[1,2,3],[2,4,6],[5,3,2]],[12,10,9],(a,b,c)=>P(L(a),L(b),L(c))),
+  cg('Mixto: serie + paralelo',2,[[6,2,4],[3,4,2],[12,1,3]],[12,18,9],(a,b,c)=>S(L(a),P(L(b),L(c)))),
+  cg('Mixto: paralelo de una serie',2,[[6,3,4],[4,12,2],[10,15,5]],[12,24,10],(a,b,c)=>P(S(L(a),L(b)),L(c))),
+  cg('Mixto: dos paralelos en serie',3,[[1,2,3,3],[2,4,4,2],[5,1,2,4]],[12,18,9],(a,b,c,d)=>S(P(L(a),L(b)),P(L(c),L(d)))),
+  cg('Mixto anidado',3,[[4,2,6,3],[6,1,4,4],[3,5,12,6]],[12,24,18],(a,b,c,d)=>S(L(a),P(L(b),S(L(c),L(d))))),
+  cg('Mixto de 5 capacitores',3,[[6,3,4,4,4],[12,6,2,2,6],[3,6,10,15,2]],[12,24,9],(a,b,c,d,e)=>S(P(S(L(a),L(b)),S(L(c),L(d))),L(e)))];
+const exC=exercises($('#exC'),'c',circGens);
+$('#testMine').onclick=()=>{if(!bRes||bRes.bad){toast('Primero completa tu circuito');return}exC.custom(circEx(clone(bTree),+$('#bV').value||0,'Tu circuito'));$('#secEx').scrollIntoView({behavior:'smooth'})};
+
+/* ---------- Dibujo isométrico de capacitores con dieléctricos ---------- */
+const KCOL=['#f2b705','#2fb37a','#8a63d2','#e66b3d','#2aa3c9'];
+function isoSVG(Lc,Wc,dmm,blocks){
+  const Lp=230,Wp=Math.max(80,Math.min(170,Lp*Wc/Lc)),Hp=96,T=7;
+  const sx=Lp/Lc,sy=Hp/dmm,ox=Wp*.866+40,oy=Hp+T+40;
+  const pr=(x,y,z)=>[ox+(x-z)*.866,oy+(x+z)*.5-y],pts=a=>a.map(p=>pr(...p).map(v=>v.toFixed(1)).join(',')).join(' ');
+  let o='';
+  const box=(x0,x1,y0,y1,col,op=1)=>{const z=Wp;
+    o+=`<polygon points="${pts([[x0,y1,0],[x1,y1,0],[x1,y1,z],[x0,y1,z]])}" fill="${col}" opacity="${op}"/><polygon points="${pts([[x0,y1,0],[x1,y1,0],[x1,y1,z],[x0,y1,z]])}" fill="#fff" opacity=".25"/>`;
+    o+=`<polygon points="${pts([[x1,y0,0],[x1,y0,z],[x1,y1,z],[x1,y1,0]])}" fill="${col}" opacity="${op}"/><polygon points="${pts([[x1,y0,0],[x1,y0,z],[x1,y1,z],[x1,y1,0]])}" fill="#000" opacity=".28"/>`;
+    o+=`<polygon points="${pts([[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]])}" fill="${col}" opacity="${op}" stroke="#0003"/>`};
+  box(0,Lp,-T,0,'#9aa3b2');
+  blocks.forEach((b,i)=>box(b.x0*sx,b.x1*sx,b.y0*sy,b.y1*sy,KCOL[i%5],.92));
+  box(0,Lp,Hp,Hp+T,'#9aa3b2');
+  blocks.forEach(b=>{const cx=(b.x0+b.x1)/2*sx,cy=(b.y0+b.y1)/2*sy,[X,Y]=pr(cx,cy,Wp),h=(b.y1-b.y0)*sy,wpx=(b.x1-b.x0)*sx;
+    const fs=wpx<70?12:14;
+    o+=h>=34?`<text x="${X}" y="${Y-3}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#111">${b.l1}</text><text x="${X}" y="${Y+13}" text-anchor="middle" font-size="${fs-1}" fill="#111">${b.l2}</text>`
+      :`<text x="${X}" y="${Y+5}" text-anchor="middle" font-size="${fs-1}" font-weight="700" fill="#111">${b.l1} · ${b.l2}</text>`});
+  const dim=(a,b,txt,dx,dy,anc='middle')=>{const[A,B]=[pr(...a),pr(...b)];o+=`<line x1="${A[0]+dx}" y1="${A[1]+dy}" x2="${B[0]+dx}" y2="${B[1]+dy}" stroke="currentColor" stroke-width="1.5" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="${(A[0]+B[0])/2+dx*2.2}" y="${(A[1]+B[1])/2+dy*2.2+5}" text-anchor="${anc}" font-size="14" fill="currentColor">${txt}</text>`};
+  dim([0,-T,Wp],[Lp,-T,Wp],`largo = ${fmt(Lc)} cm`,-10,16,'end');
+  dim([Lp,-T,0],[Lp,-T,Wp],`profundidad = ${fmt(Wc)} cm`,12,12,'start');
+  dim([Lp,0,0],[Lp,Hp,0],`d = ${fmt(dmm)} mm`,16,0,'start');
+  const[tx,ty]=pr(Lp/2,Hp+T,Wp/2);o+=`<text x="${tx}" y="${ty+5}" text-anchor="middle" font-size="13" fill="#111" font-weight="600">placa (+)</text>`;
+  const W=(Lp+Wp)*.866+40+170,H=oy+(Lp+Wp)*.5+60;
+  return`<svg viewBox="0 0 ${W} ${H}" font-family="Inter,sans-serif" role="img" aria-label="Capacitor en vista isométrica"><defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>${o}<text x="12" y="${H-12}" font-size="12" fill="currentColor" opacity=".7">La separación d está exagerada para que se vea.</text></svg>`}
+const E0=8.854e-12,cp=(k,A,d)=>k*E0*(A*1e-4)/(d*1e-3)*1e12;
+const e0t=(k,A,d,C,n)=>`${n} = κ·ε₀·A / d = (${fmt(k)})(8.854×10⁻¹²)(${fmt(A)}×10⁻⁴ m²) / (${fmt(d)}×10⁻³ m) = <b>${fmt(C)} pF</b>`;
+const conv=`Convierte unidades: 1 cm² = 1×10⁻⁴ m², 1 mm = 1×10⁻³ m. Los resultados salen en picofaradios (1 pF = 1×10⁻¹² F).`;
+const dielGens=[
+ {name:'Un dieléctrico lleno',lv:1,gen:p=>{const[Lc,Wc]=p([[3,2],[4,2],[5,3]]),d=p([1,2,.5]),k=p([4,2.5,6]),V=p([12,10,24]),A=Lc*Wc,C0=cp(1,A,d),C=k*C0,Q=C*V,U=.5*C*V*V;
+   return{iso:1,title:'Capacitor de placas paralelas con un dieléctrico',text:`Placas de ${fmt(Lc)} cm × ${fmt(Wc)} cm separadas ${fmt(d)} mm. El espacio se llena con un dieléctrico de <b>κ = ${fmt(k)}</b> y se conecta a <b>${V} V</b>. Calcula C₀ (sin dieléctrico), C (con dieléctrico), la carga Q y la energía U.`,
+   fig:isoSVG(Lc,Wc,d,[{x0:0,x1:Lc,y0:0,y1:d,l1:'κ = '+fmt(k),l2:'A = '+fmt(A)+' cm²'}]),
+   fields:[{k:'c0',label:'C₀ sin dieléctrico',unit:'pF',v:C0},{k:'c',label:'C con dieléctrico',unit:'pF',v:C},{k:'q',label:'Carga Q',unit:'pC',v:Q},{k:'u',label:'Energía U',unit:'pJ',v:U}],
+   steps:[`Área: A = ${fmt(Lc)} × ${fmt(Wc)} = ${fmt(A)} cm². `+conv,e0t(1,A,d,C0,'C₀').replace('κ·',''),`C = κ·C₀ = (${fmt(k)})(${fmt(C0)}) = <b>${fmt(C)} pF</b>`,`Q = C·V = (${fmt(C)} pF)(${V} V) = <b>${fmt(Q)} pC</b>`,`U = ½·C·V² = ½(${fmt(C)})(${V})² = <b>${fmt(U)} pJ</b>`]}}},
+ {name:'Lado a lado (2)',lv:1,gen:p=>{const[Lc,Wc]=p([[3,2],[4,3],[6,2]]),d=p([1,2,1.5]),[k1,k2]=p([[4,3],[2,5],[6,3]]),V=p([10,12,20]),A=Lc*Wc,Ai=A/2,C1=cp(k1,Ai,d),C2=cp(k2,Ai,d),C=C1+C2,Q=C*V;
+   return{iso:1,title:'Dos dieléctricos lado a lado (se reparten el área)',text:`Placas de ${fmt(Lc)} cm × ${fmt(Wc)} cm (A = ${fmt(A)} cm²) separadas ${fmt(d)} mm. La mitad del área tiene <b>κ₁ = ${k1}</b> y la otra mitad <b>κ₂ = ${k2}</b>. Batería de <b>${V} V</b>. Calcula C₁, C₂, la capacitancia total y la carga.`,
+   fig:isoSVG(Lc,Wc,d,[{x0:0,x1:Lc/2,y0:0,y1:d,l1:'κ₁ = '+k1,l2:'A₁ = '+fmt(Ai)+' cm²'},{x0:Lc/2,x1:Lc,y0:0,y1:d,l1:'κ₂ = '+k2,l2:'A₂ = '+fmt(Ai)+' cm²'}]),
+   fields:[{k:'c1',label:'C₁ (parte con κ₁)',unit:'pF',v:C1},{k:'c2',label:'C₂ (parte con κ₂)',unit:'pF',v:C2},{k:'c',label:'C total',unit:'pF',v:C},{k:'q',label:'Carga Q',unit:'pC',v:Q}],
+   steps:[`Los dieléctricos están <b>lado a lado</b>: cada uno ocupa parte del área con la misma d. Equivalen a dos capacitores <b>en paralelo</b>. A₁ = A₂ = ${fmt(Ai)} cm². `+conv,e0t(k1,Ai,d,C1,'C₁'),e0t(k2,Ai,d,C2,'C₂'),`En paralelo se suman: C = C₁ + C₂ = ${fmt(C1)} + ${fmt(C2)} = <b>${fmt(C)} pF</b>`,`Q = C·V = (${fmt(C)})(${V}) = <b>${fmt(Q)} pC</b>`]}}},
+ {name:'Apilados (2 capas)',lv:2,gen:p=>{const[Lc,Wc]=p([[3,2],[4,2],[5,2]]),[d1,d2]=p([[1,1],[.5,1.5],[1,2]]),[k1,k2]=p([[4,2],[3,6],[5,2]]),V=p([12,24,10]),A=Lc*Wc,C1=cp(k1,A,d1),C2=cp(k2,A,d2),C=1/(1/C1+1/C2),Q=C*V,U=.5*C*V*V;
+   return{iso:1,title:'Dos dieléctricos apilados (se reparten la distancia)',text:`Placas de ${fmt(Lc)} cm × ${fmt(Wc)} cm (A = ${fmt(A)} cm²). Entre ellas hay una capa de <b>κ₁ = ${k1}</b> de ${fmt(d1)} mm y encima una de <b>κ₂ = ${k2}</b> de ${fmt(d2)} mm. Batería de <b>${V} V</b>. Calcula C₁, C₂, C total, Q y U.`,
+   fig:isoSVG(Lc,Wc,d1+d2,[{x0:0,x1:Lc,y0:0,y1:d1,l1:'κ₁ = '+k1,l2:'d₁ = '+fmt(d1)+' mm'},{x0:0,x1:Lc,y0:d1,y1:d1+d2,l1:'κ₂ = '+k2,l2:'d₂ = '+fmt(d2)+' mm'}]),
+   fields:[{k:'c1',label:'C₁ (capa κ₁)',unit:'pF',v:C1},{k:'c2',label:'C₂ (capa κ₂)',unit:'pF',v:C2},{k:'c',label:'C total',unit:'pF',v:C},{k:'q',label:'Carga Q',unit:'pC',v:Q},{k:'u',label:'Energía U',unit:'pJ',v:U}],
+   steps:[`Las capas están <b>apiladas</b>: cada una usa toda el área pero solo una parte de la distancia. Equivalen a dos capacitores <b>en serie</b>. `+conv,e0t(k1,A,d1,C1,'C₁'),e0t(k2,A,d2,C2,'C₂'),`En serie: 1/C = 1/C₁ + 1/C₂ = 1/${fmt(C1)} + 1/${fmt(C2)} → C = <b>${fmt(C)} pF</b>`,`Q = C·V = <b>${fmt(Q)} pC</b> (la misma en las dos capas)`,`U = ½·C·V² = ½(${fmt(C)})(${V})² = <b>${fmt(U)} pJ</b>`]}}},
+ {name:'Lado a lado (3, áreas distintas)',lv:2,gen:p=>{const Lc=6,Wc=p([2,3]),ws=p([[1,2,3],[2,2,2],[3,2,1]]),ks=p([[2,3,5],[4,1.5,3],[6,2,3]]),d=p([1.5,1,2]),V=p([9,12,15]);let x=0;
+   const parts=ws.map((w,i)=>{const A=w*Wc,C=cp(ks[i],A,d),b={x0:x,x1:x+w,y0:0,y1:d,l1:'κ'+sub(i+1)+' = '+ks[i],l2:'A'+sub(i+1)+' = '+fmt(A)+' cm²',A,C,k:ks[i]};x+=w;return b}),C=parts.reduce((a,b)=>a+b.C,0),Q=C*V,U=.5*C*V*V;
+   return{iso:1,title:'Tres dieléctricos lado a lado',text:`Placas de ${Lc} cm × ${fmt(Wc)} cm separadas ${fmt(d)} mm. El largo se reparte en tramos de ${ws.join(', ')} cm con <b>κ = ${ks.join(', ')}</b>. Batería de <b>${V} V</b>. Calcula cada capacitancia, la total, Q y U.`,
+   fig:isoSVG(Lc,Wc,d,parts),
+   fields:[...parts.map((b,i)=>({k:'c'+i,label:'C'+sub(i+1),unit:'pF',v:b.C})),{k:'c',label:'C total',unit:'pF',v:C},{k:'q',label:'Carga Q',unit:'pC',v:Q},{k:'u',label:'Energía U',unit:'pJ',v:U}],
+   steps:[`Lado a lado → <b>paralelo</b>. Cada área es tramo × profundidad: ${parts.map((b,i)=>'A'+sub(i+1)+' = '+fmt(b.A)+' cm²').join(', ')}. `+conv,...parts.map((b,i)=>e0t(b.k,b.A,d,b.C,'C'+sub(i+1))),`C = C₁ + C₂ + C₃ = <b>${fmt(C)} pF</b>`,`Q = C·V = <b>${fmt(Q)} pC</b>`,`U = ½·C·V² = <b>${fmt(U)} pJ</b>`]}}},
+ {name:'Apilados (3 capas)',lv:3,gen:p=>{const[Lc,Wc]=p([[5,2],[4,3],[6,2]]),ds=p([[.5,1,1.5],[1,1,1],[.5,.5,1]]),ks=p([[6,3,2],[2,4,5],[3,6,4]]),V=p([20,12,30]),A=Lc*Wc;let y=0;
+   const parts=ds.map((dd,i)=>{const C=cp(ks[i],A,dd),b={x0:0,x1:Lc,y0:y,y1:y+dd,l1:'κ'+sub(i+1)+' = '+ks[i],l2:'d'+sub(i+1)+' = '+fmt(dd)+' mm',d:dd,C,k:ks[i]};y+=dd;return b}),C=1/parts.reduce((a,b)=>a+1/b.C,0),Q=C*V,U=.5*C*V*V;
+   return{iso:1,title:'Tres capas apiladas de distinto espesor',text:`Placas de ${fmt(Lc)} cm × ${fmt(Wc)} cm (A = ${fmt(A)} cm²). Desde abajo hay capas de ${ds.map(fmt).join(', ')} mm con <b>κ = ${ks.join(', ')}</b>. Batería de <b>${V} V</b>. Calcula cada capacitancia, la total, Q, el voltaje en la capa 1 y U.`,
+   fig:isoSVG(Lc,Wc,y,parts),
+   fields:[...parts.map((b,i)=>({k:'c'+i,label:'C'+sub(i+1),unit:'pF',v:b.C})),{k:'c',label:'C total',unit:'pF',v:C},{k:'q',label:'Carga Q',unit:'pC',v:Q},{k:'v1',label:'Voltaje en la capa 1',unit:'V',v:Q/parts[0].C},{k:'u',label:'Energía U',unit:'pJ',v:U}],
+   steps:[`Apiladas → <b>serie</b>. Todas usan A = ${fmt(A)} cm². `+conv,...parts.map((b,i)=>e0t(b.k,A,b.d,b.C,'C'+sub(i+1))),`1/C = 1/C₁ + 1/C₂ + 1/C₃ = ${parts.map(b=>'1/'+fmt(b.C)).join(' + ')} → C = <b>${fmt(C)} pF</b>`,`Q = C·V = <b>${fmt(Q)} pC</b>, la misma en las tres capas`,`V₁ = Q / C₁ = ${fmt(Q)} / ${fmt(parts[0].C)} = <b>${fmt(Q/parts[0].C)} V</b>`,`U = ½·C·V² = <b>${fmt(U)} pJ</b>`]}}},
+ {name:'Mixto: lado a lado + apilado',lv:3,gen:p=>{const[Lc,Wc]=p([[4,2],[6,2],[4,3]]),d=p([2,1,3]),[k1,k2,k3]=p([[5,2,4],[3,6,2],[4,3,6]]),V=p([12,20,9]),A=Lc*Wc,Ah=A/2,C1=cp(k1,Ah,d),C2=cp(k2,Ah,d/2),C3=cp(k3,Ah,d/2),C23=1/(1/C2+1/C3),C=C1+C23,Q=C*V,U=.5*C*V*V;
+   return{iso:1,title:'Mitad con un dieléctrico, mitad con dos capas',text:`Placas de ${fmt(Lc)} cm × ${fmt(Wc)} cm separadas ${fmt(d)} mm. La mitad izquierda tiene <b>κ₁ = ${k1}</b> en todo el espesor. La mitad derecha tiene abajo <b>κ₂ = ${k2}</b> y arriba <b>κ₃ = ${k3}</b>, cada capa de ${fmt(d/2)} mm. Batería de <b>${V} V</b>.`,
+   fig:isoSVG(Lc,Wc,d,[{x0:0,x1:Lc/2,y0:0,y1:d,l1:'κ₁ = '+k1,l2:'A/2, d'},{x0:Lc/2,x1:Lc,y0:0,y1:d/2,l1:'κ₂ = '+k2,l2:'d/2'},{x0:Lc/2,x1:Lc,y0:d/2,y1:d,l1:'κ₃ = '+k3,l2:'d/2'}]),
+   fields:[{k:'c1',label:'C₁',unit:'pF',v:C1},{k:'c2',label:'C₂',unit:'pF',v:C2},{k:'c3',label:'C₃',unit:'pF',v:C3},{k:'c23',label:'C₂₃ (serie)',unit:'pF',v:C23},{k:'c',label:'C total',unit:'pF',v:C},{k:'q',label:'Carga total Q',unit:'pC',v:Q},{k:'u',label:'Energía U',unit:'pJ',v:U}],
+   steps:[`Divide el problema: la parte derecha (κ₂ y κ₃ apilados) es una <b>serie</b>; ese bloque queda <b>en paralelo</b> con la parte izquierda (κ₁). Cada mitad tiene A/2 = ${fmt(Ah)} cm². `+conv,e0t(k1,Ah,d,C1,'C₁'),e0t(k2,Ah,d/2,C2,'C₂'),e0t(k3,Ah,d/2,C3,'C₃'),`Serie: 1/C₂₃ = 1/${fmt(C2)} + 1/${fmt(C3)} → C₂₃ = <b>${fmt(C23)} pF</b>`,`Paralelo: C = C₁ + C₂₃ = ${fmt(C1)} + ${fmt(C23)} = <b>${fmt(C)} pF</b>`,`Q = C·V = <b>${fmt(Q)} pC</b>`,`U = ½·C·V² = <b>${fmt(U)} pJ</b>`]}}}];
+exercises($('#exD'),'d',dielGens);
+
+/* ---------- Temas ---------- */
+const topics=[
+ {t:'Electrostática e importancia',b:['<b>Electrostática:</b> estudia las cargas eléctricas <b>en reposo</b>, las fuerzas entre ellas y su comportamiento en los materiales.','La electricidad está en los relámpagos y las fuerzas eléctricas mantienen unidos a los átomos formando moléculas.','El átomo se compone de <b>electrón, protón y neutrón</b>.'],q:'¿Qué estudia la electrostática?',a:'Las cargas eléctricas en reposo, las fuerzas entre ellas y su comportamiento en los materiales.',kw:['reposo','carga','fuerza','material']},
+ {t:'Modelos atómicos',models:true,b:['<b>Dalton:</b> creador de la teoría atómica; la materia está hecha de átomos indivisibles; los átomos de un elemento son idénticos; introduce la molécula.','<b>Thomson:</b> esfera positiva con electrones incrustados, como un <b>budín con pasas</b> o semillas en una sandía; electrones en reposo.','<b>Rutherford:</b> núcleo central positivo; el resto del átomo está casi vacío; los electrones giran en órbitas; el átomo es neutro.','<b>Bohr:</b> protones y neutrones en el núcleo; electrones en capas u órbitas definidas (niveles cuánticos). Transición entre física clásica y moderna.'],q:'¿Qué modelo compara el átomo con un budín con pasas?',a:'El de Thomson: esfera de carga positiva con electrones incrustados.',kw:['dalton','thomson','rutherford','bohr','núcleo','órbita']},
+ {t:'Tipos de carga, interacción, conservación y cuantización',b:['Hay dos tipos de carga: <span class="pos">positiva</span> y <span class="neg">negativa</span>. Nombres elegidos por <b>Benjamín Franklin</b>: vidrio frotado con seda (+), plástico frotado con piel (−).','Un cuerpo es <b>neutro</b> si tiene igual número de electrones y protones.','<b>Ley de interacción:</b> cargas del mismo signo se repelen y de signo contrario se atraen.','<b>Conservación:</b> la carga neta no se crea ni se destruye, solo se transfiere.','<b>Cuantización (Millikan, 1909):</b> q = N·e. La carga viene en “paquetes”; nadie puede tener 3.57e.'],q:'¿Puede una partícula tener una carga de 3.57e? ¿Por qué?',a:'No. La carga está cuantizada: siempre es un múltiplo entero de e (q = N·e).',kw:['positiva','negativa','repelen','atraen','conserva','entero']},
+ {t:'Electrización',b:['<b>Frotamiento:</b> al frotar dos materiales se transfieren electrones (peinarse, acariciar a un gato).','<b>Contacto:</b> un cuerpo cargado toca uno neutro y le pasa parte de su carga.','<b>Inducción:</b> se acerca un cuerpo cargado <b>sin tocar</b> y los electrones del conductor se reacomodan.','Funciona mejor en días secos: la humedad hace que la carga se fugue a tierra.','El <b>electroscopio</b> detecta si un objeto está cargado: la hoja se separa.'],q:'¿Cuál método de electrización no requiere contacto físico?',a:'La inducción.',kw:['frotamiento','contacto','inducción','electrones']},
+ {t:'Conductores, semiconductores, aislantes y superconductores',b:['<b>Conductor</b> (1 a 3 electrones de valencia): los electrones se mueven libremente. Plata, cobre, oro, aluminio, cuerpo humano.','<b>Semiconductor</b> (4 electrones de valencia): a veces aísla, a veces conduce. Silicio y germanio, en circuitos integrados.','<b>Aislante o dieléctrico</b> (5 a 7 electrones de valencia): plástico, vidrio, madera, agua pura.','<b>Superconductor:</b> resistencia cero a temperaturas muy bajas; la corriente fluye indefinidamente.'],q:'¿Cuántos electrones de valencia tiene un semiconductor y qué ejemplos hay?',a:'4 electrones de valencia; silicio y germanio.',kw:['conductor','semiconductor','aislante','superconductor','valencia']},
+ {t:'Ley de Coulomb y carga puntual',b:['“La fuerza entre dos cargas puntuales es <b>directamente proporcional al producto de las cargas</b> e <b>inversamente proporcional al cuadrado de la distancia</b>.”','F = k|q₁q₂|/r², con k = 9×10⁹ N·m²/C² (medida con una balanza de torsión). También k = 1/(4πε₀), ε₀ = 8.854×10⁻¹² C²/N·m².','<b>Carga puntual:</b> carga de tamaño cero; Coulomb aplica si los objetos son mucho menores que su separación.','<b>Superposición:</b> la fuerza total sobre una carga es la suma <b>vectorial</b> de las fuerzas individuales.','1 Coulomb: carga que pasa en 1 s con una corriente de 1 A (q = I·t).','Aplicaciones: fotocopiadoras, pantallas táctiles, purificadores de aire, pintura electrostática, precipitadores, reciclaje.'],q:'Si la distancia entre dos cargas se triplica, ¿qué pasa con la fuerza?',a:'Se hace 9 veces menor (3² = 9), porque F depende de 1/r².',kw:['producto','cuadrado','distancia','proporcional','vectorial']},
+ {t:'Campo eléctrico y líneas de campo',b:['El espacio alrededor de una carga está lleno de un <b>campo eléctrico</b>, “una especie de aura”.','<b>E = F / q₀</b> (N/C). La carga de prueba q₀ es positiva y solo sirve como <b>detector</b>: el campo existe sin ella.','Para una carga puntual: E = kq/r². Disminuye con la distancia.','<b>Líneas de campo (Faraday):</b> nunca se cruzan; nacen en + y terminan en −; más juntas = campo más intenso; en un campo uniforme son rectas, paralelas e igualmente espaciadas.','En un campo: F = qE = ma. Una carga en un campo uniforme se mueve como un proyectil en el campo gravitacional (tiro parabólico).'],q:'¿Por qué dos líneas de campo nunca pueden cruzarse?',a:'Porque en el punto de cruce E tendría dos direcciones distintas, lo cual es físicamente imposible.',kw:['detector','prueba','cruzan','positiv','negativ','intens']},
+ {t:'Flujo eléctrico y Ley de Gauss',b:['El <b>flujo eléctrico</b> mide cuántas líneas de campo atraviesan una superficie: Φ = E·A·cos θ (N·m²/C) para campo uniforme.','El vector área A es perpendicular (normal) a la superficie y apunta hacia afuera.','<b>Ley de Gauss:</b> el flujo neto a través de una superficie cerrada (gaussiana) es igual a la carga encerrada entre ε₀: Φ = Q<sub>enc</sub>/ε₀.','Es útil con mucha simetría (esferas, cilindros). La superficie gaussiana imita la simetría de la carga.','Para cargas estáticas, Gauss y Coulomb son equivalentes.'],q:'¿De qué depende el flujo neto a través de una superficie gaussiana?',a:'Solo de la carga neta encerrada dentro de ella (Q_enc / ε₀).',kw:['flujo','superficie','cerrada','encerrada','ε₀','simetría']},
+ {t:'Energía potencial y potencial eléctrico',b:['La fuerza eléctrica es <b>conservativa</b>: el trabajo depende solo de los puntos inicial y final.','<b>U = k q₁q₂ / r</b> (J). U = 0 cuando r → ∞. Mismo signo: U positiva; signos opuestos: U negativa.','<b>Potencial V = U / q₀</b> (Volt). Es <b>escalar</b>.','Carga puntual: <b>V = kq/r</b>. Diferencia de potencial (voltaje): <b>ΔV = W / q</b>.','Varias cargas: V = Σ kqᵢ/rᵢ, <b>suma algebraica</b> (no vectorial como E).','<b>1 eV = 1.6×10⁻¹⁹ J</b>: energía que gana un electrón acelerado por 1 V.'],q:'¿Por qué el potencial de varias cargas se suma algebraicamente y el campo no?',a:'Porque el potencial es escalar (sin dirección) y el campo es un vector.',kw:['escalar','conservativa','trabajo','volt','algebraica']},
+ {t:'Capacitancia y capacitores',b:['Un <b>capacitor</b> almacena carga y energía: dos conductores (placas) aislados entre sí con cargas +Q y −Q.','<b>C = Q / ΔV</b>, en Faradios (1 F = 1 C/V).','<b>Paralelo:</b> mismo V en todos; Q<sub>total</sub> = Q₁+Q₂+…; C<sub>eq</sub> = C₁+C₂+…','<b>Serie:</b> misma Q en todos; V = V₁+V₂+…; 1/C<sub>eq</sub> = 1/C₁+1/C₂+…; C<sub>eq</sub> es menor que el menor.','Geometrías: placas paralelas C = ε₀A/d; esférico C = 4πε₀·r<sub>a</sub>r<sub>b</sub>/(r<sub>b</sub>−r<sub>a</sub>); cilíndrico.','<b>Dieléctrico</b> (κ &gt; 1): C = κC₀, V = V₀/κ, E = E₀/κ. Aumenta la capacitancia y la resistencia a la ruptura dieléctrica.','Símbolo: batería con una línea larga (+) y una corta (−); capacitor con dos líneas iguales.'],q:'Al meter un dieléctrico en un capacitor desconectado, ¿qué pasa con C, V y E?',a:'C aumenta κ veces; V y E disminuyen κ veces (la carga se mantiene).',kw:['placas','faradio','serie','paralelo','dieléctrico','κ']}
+];
+const modelSVG={
+ Dalton:'<circle cx="60" cy="45" r="32" fill="var(--mute)"/><circle cx="50" cy="35" r="10" fill="#fff" opacity=".35"/>',
+ Thomson:'<circle cx="60" cy="45" r="34" fill="var(--pos)" opacity=".85"/>'+[[45,32],[72,30],[55,55],[78,52],[40,50],[62,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="var(--neg)"/>`).join(''),
+ Rutherford:'<ellipse cx="60" cy="45" rx="48" ry="16" fill="none" stroke="var(--mute)"/><ellipse cx="60" cy="45" rx="48" ry="16" fill="none" stroke="var(--mute)" transform="rotate(60 60 45)"/><ellipse cx="60" cy="45" rx="48" ry="16" fill="none" stroke="var(--mute)" transform="rotate(-60 60 45)"/><circle cx="60" cy="45" r="7" fill="var(--pos)"/><circle cx="108" cy="45" r="5" fill="var(--neg)"/><circle cx="36" cy="24" r="5" fill="var(--neg)"/>',
+ Bohr:'<circle cx="60" cy="45" r="18" fill="none" stroke="var(--mute)"/><circle cx="60" cy="45" r="30" fill="none" stroke="var(--mute)"/><circle cx="60" cy="45" r="42" fill="none" stroke="var(--mute)"/><circle cx="57" cy="45" r="6" fill="var(--pos)"/><circle cx="64" cy="43" r="5" fill="var(--mute)"/><circle cx="78" cy="45" r="5" fill="var(--neg)"/><circle cx="60" cy="15" r="5" fill="var(--neg)"/><circle cx="18" cy="45" r="5" fill="var(--neg)"/>'};
+const modelTxt={Dalton:'Bola sólida e indivisible',Thomson:'Budín con pasas',Rutherford:'Núcleo + órbitas, casi vacío',Bohr:'Órbitas en niveles (capas)'};
+let seen=store.get('seen',{});
+$('#topics').innerHTML=topics.map((t,i)=>`<details class="topic" data-i="${i}"><summary>${i+1}. ${t.t} ${seen[i]?'<span class="tag ok" style="margin-left:auto">✓ repasado</span>':''}</summary><div class="in">
+ ${t.models?'<div class="models">'+Object.keys(modelSVG).map(k=>`<button type="button"><svg viewBox="0 0 120 90">${modelSVG[k]}</svg><b>${k}</b><br><span style="font-weight:400;font-size:14px;color:var(--mute)">${modelTxt[k]}</span></button>`).join('')+'</div>':''}
+ <ul>${t.b.map(x=>'<li>'+x+'</li>').join('')}</ul>
+ <div class="recall"><b>Recuerdo activo:</b> ${t.q} <button style="margin-left:8px;min-height:36px" data-rev="${i}">Ver respuesta</button><div class="ans">${t.a}</div></div></div></details>`).join('');
+$('#topics').addEventListener('click',e=>{const b=e.target.closest('[data-rev]');if(!b)return;const r=b.closest('.recall');r.classList.add('show');b.remove();const i=+b.dataset.rev;if(!seen[i]){seen[i]=1;store.set('seen',seen);addXP(5)}});
+$('#feyT').innerHTML=topics.map((t,i)=>`<option value="${i}">${t.t}</option>`).join('');
+const fey=()=>{const t=topics[+$('#feyT').value],txt=$('#feyTxt').value.toLowerCase();$('#feyKw').innerHTML=t.kw.map(k=>`<span class="${txt.includes(k.toLowerCase())?'hit':''}">${k}</span>`).join('')};
+let feyDone={};$('#feyT').onchange=()=>{$('#feyTxt').value='';fey()};
+$('#feyTxt').oninput=()=>{fey();const t=+$('#feyT').value;if(!feyDone[t]&&$$('#feyKw .hit').length===topics[t].kw.length){feyDone[t]=1;addXP(15);toast('¡Explicación completa! +15 XP')}};fey();
+
+/* ---------- Fórmulas ---------- */
+const forms=[
+ ['Cuantización','q = N·e','N entero, e = 1.6×10⁻¹⁹ C'],
+ ['Ley de Coulomb','F = k·|q₁q₂| / r²','F (N), q (C), r (m), k = 9×10⁹ N·m²/C²'],
+ ['Constante k','k = 1 / 4πε₀','ε₀ = 8.854×10⁻¹² C²/N·m²'],
+ ['Carga y corriente','q = I·t','q (C), I (A), t (s)'],
+ ['Campo eléctrico','E = F / q₀','E (N/C), q₀ carga de prueba (+)'],
+ ['Campo de carga puntual','E = k·q / r²','Disminuye con el cuadrado de r'],
+ ['Fuerza en un campo','F = qE = ma','Partícula cargada acelerada por E'],
+ ['Flujo eléctrico','Φ = E·A·cos θ','Φ (N·m²/C), A normal a la superficie'],
+ ['Ley de Gauss','Φ = Q<sub>enc</sub> / ε₀','Superficie cerrada (gaussiana)'],
+ ['Energía potencial','U = k·q₁q₂ / r','U (J); U = 0 en r → ∞'],
+ ['Potencial','V = U / q₀','V (Volt) escalar'],
+ ['Potencial de carga puntual','V = k·q / r','Varias cargas: V = Σ kqᵢ/rᵢ'],
+ ['Diferencia de potencial','ΔV = W / q','Voltaje entre a y b'],
+ ['Electrón-volt','1 eV = 1.6×10⁻¹⁹ J','Unidad de energía atómica'],
+ ['Capacitancia','C = Q / ΔV','C (F), 1 F = 1 C/V'],
+ ['Placas paralelas','C = ε₀·A / d','A área (m²), d separación (m)'],
+ ['Capacitor esférico','C = 4πε₀·r<sub>a</sub>r<sub>b</sub>/(r<sub>b</sub>−r<sub>a</sub>)','Dos corazas concéntricas'],
+ ['Paralelo','C<sub>eq</sub> = C₁ + C₂ + …','Mismo V; Q se suma'],
+ ['Serie','1/C<sub>eq</sub> = 1/C₁ + 1/C₂ + …','Misma Q; V se suma'],
+ ['Con dieléctrico','C = κ·C₀','κ &gt; 1, adimensional'],
+ ['Voltaje con dieléctrico','V = V₀ / κ','Capacitor desconectado'],
+ ['Campo con dieléctrico','E = E₀ / κ','El dieléctrico debilita E'],
+ ['Carga con dieléctrico','Q = κ·Q₀','Si la batería sigue conectada'],
+ ['Energía almacenada','U = ½·C·V²','Del programa (tema 18)']];
+$('#fgrid').innerHTML=forms.map(f=>`<div class="card fcard" tabindex="0" style="cursor:pointer"><span class="tag">${f[0]}</span><div class="f">${f[1]}</div><p style="color:var(--mute);font-size:14px">${f[2]}</p></div>`).join('');
+const hideF=(c,h)=>{c.querySelector('.f').style.filter=h?'blur(9px)':'';c.dataset.h=h?1:''};
+$('#fgrid').addEventListener('click',e=>{const c=e.target.closest('.fcard');if(c)hideF(c,!c.dataset.h)});
+$('#hideAll').onclick=()=>$$('.fcard').forEach(c=>hideF(c,1));$('#showAll').onclick=()=>$$('.fcard').forEach(c=>hideF(c,0));
+
+/* ---------- Tarjetas Leitner ---------- */
+const cards=[
+ ['Básico','¿Qué estudia la electrostática?','Las cargas en reposo, las fuerzas entre ellas y su comportamiento en materiales.'],
+ ['Átomo','¿De qué partículas se compone el átomo?','Electrón, protón y neutrón.'],
+ ['Modelos','Modelo del “budín con pasas”','Thomson.'],
+ ['Modelos','¿Quién propuso un núcleo positivo con el átomo casi vacío?','Rutherford.'],
+ ['Modelos','¿Qué modelo pone a los electrones en capas o niveles definidos?','Bohr.'],
+ ['Modelos','¿Quién es el creador de la teoría atómica y del concepto de molécula?','Dalton.'],
+ ['Carga','¿Quién nombró las cargas positiva y negativa?','Benjamín Franklin (vidrio con seda +, plástico con piel −).'],
+ ['Carga','Ley de interacción de las cargas','Mismo signo se repelen; signo contrario se atraen.'],
+ ['Carga','Principio de conservación de la carga','La carga neta no se crea ni se destruye, solo se transfiere.'],
+ ['Carga','¿Quién descubrió la cuantización de la carga y cuándo?','Robert Millikan, 1909. q = N·e.'],
+ ['Carga','Carga y masa del electrón','−1.6×10⁻¹⁹ C y 9.1×10⁻³¹ kg.'],
+ ['Carga','Masa del protón y del neutrón','1.67×10⁻²⁷ kg (ambos).'],
+ ['Electrización','Los 3 métodos de electrización','Frotamiento, contacto e inducción.'],
+ ['Electrización','¿Por qué la electrización funciona mejor en días secos?','La humedad hace que la carga se fugue a tierra.'],
+ ['Materiales','Electrones de valencia: conductor / semiconductor / aislante','1–3 / 4 / 5–7.'],
+ ['Materiales','¿Qué es un superconductor?','Material con resistencia cero a temperaturas muy bajas.'],
+ ['Materiales','¿Para qué sirve un electroscopio?','Para detectar si un objeto está cargado.'],
+ ['Coulomb','Enunciado de la ley de Coulomb','F es proporcional al producto de las cargas e inversamente proporcional al cuadrado de la distancia.'],
+ ['Coulomb','Valor de k','9×10⁹ N·m²/C²'],
+ ['Coulomb','Valor de ε₀','8.854×10⁻¹² C²/N·m²'],
+ ['Coulomb','¿Qué es una carga puntual?','Una partícula cargada de tamaño cero (mucho menor que la distancia entre cargas).'],
+ ['Coulomb','Principio de superposición','La fuerza total es la suma vectorial de las fuerzas individuales.'],
+ ['Campo','Definición de campo eléctrico','E = F/q₀, en N/C.'],
+ ['Campo','¿Para qué sirve la carga de prueba?','Como detector del campo; el campo existe sin ella.'],
+ ['Campo','¿Quién introdujo las líneas de campo?','Michael Faraday (“líneas de fuerza”).'],
+ ['Campo','¿Dónde nacen y terminan las líneas de campo?','Nacen en cargas positivas, terminan en negativas.'],
+ ['Campo','Forma de las líneas en un campo uniforme','Rectas, paralelas e igualmente espaciadas.'],
+ ['Gauss','Enunciado de la Ley de Gauss','El flujo neto por una superficie cerrada es la carga encerrada entre ε₀.'],
+ ['Gauss','¿Hacia dónde apunta el vector área A?','Perpendicular (normal) a la superficie y hacia afuera.'],
+ ['Potencial','Fórmula de energía potencial de dos cargas','U = kq₁q₂/r (J).'],
+ ['Potencial','¿El potencial es escalar o vectorial?','Escalar: se suma algebraicamente.'],
+ ['Potencial','1 eV equivale a…','1.6×10⁻¹⁹ J'],
+ ['Capacitores','Definición de capacitancia y unidad','C = Q/ΔV, en Faradios (F).'],
+ ['Capacitores','En paralelo, ¿qué es igual en todos?','El voltaje.'],
+ ['Capacitores','En serie, ¿qué es igual en todos?','La carga Q.'],
+ ['Capacitores','C de placas paralelas','C = ε₀A/d'],
+ ['Capacitores','Efecto del dieléctrico en C, V y E','C se multiplica por κ; V y E se dividen entre κ.'],
+ ['Capacitores','¿Qué es la ruptura dieléctrica?','Ionización de un aislante bajo un campo muy grande que permite la conducción.']];
+let leit=store.get('leit',{});const DAY=864e5,INT=[0,1,2,4,7];
+const box=i=>leit[i]?.b||1,due=i=>!leit[i]||leit[i].n<=Date.now();
+let fcMode='due',queue=[],cur=-1;
+const drawBoxes=()=>{const n=[0,0,0,0,0];cards.forEach((_,i)=>n[box(i)-1]++);$('#boxes').innerHTML=n.map((v,i)=>`<div><b>${v}</b>Caja ${i+1}</div>`).join('')};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const buildQ=()=>{queue=shuffle(cards.map((_,i)=>i).filter(i=>fcMode==='all'||due(i)));nextCard()};
+function nextCard(){$('#fc').classList.remove('flip');cur=queue.shift();
+  if(cur===undefined){$('#fcTopic').textContent='';$('#fcQ').innerHTML='🎉 No hay tarjetas pendientes por ahora.<br><span style="font-size:16px;color:var(--mute)">Vuelve mañana o usa “Practicar todas”.</span>';$('#fcA').textContent='';$('#fcBtns').style.visibility='hidden';$('#fcLeft').textContent='';return}
+  $('#fcBtns').style.visibility='visible';$('#fcTopic').textContent=cards[cur][0]+' · Caja '+box(cur);
+  setTimeout(()=>{$('#fcQ').textContent=cards[cur][1];$('#fcA').textContent=cards[cur][2]},150);
+  $('#fcLeft').textContent=(queue.length+1)+' tarjetas en esta sesión'}
+$('#fc').onclick=()=>$('#fc').classList.toggle('flip');
+$('#fcBtns').addEventListener('click',e=>{const g=e.target.dataset.g;if(g===undefined||cur===undefined)return;
+  let b=box(cur);b=g==='2'?Math.min(5,b+1):g==='1'?b:1;leit[cur]={b,n:Date.now()+INT[b-1]*DAY};store.set('leit',leit);
+  if(g==='2')addXP(3);if(g==='0')queue.splice(Math.min(3,queue.length),0,cur);drawBoxes();nextCard()});
+$('#modeDue').onclick=()=>{fcMode='due';$('#modeDue').className='p';$('#modeAll').className='';buildQ()};
+$('#modeAll').onclick=()=>{fcMode='all';$('#modeAll').className='p';$('#modeDue').className='';buildQ()};
+drawBoxes();buildQ();
+
+/* ---------- Quiz ---------- */
+const qs=[
+ ['Coulomb','Si la distancia entre dos cargas se duplica, la fuerza…',['Se duplica','Se reduce a la mitad','Se reduce a la cuarta parte','No cambia'],2,'F ∝ 1/r². Al duplicar r, r² se cuadruplica y F queda en 1/4.'],
+ ['Modelos','El modelo que describe al átomo como un “budín con pasas” es el de…',['Dalton','Thomson','Rutherford','Bohr'],1,'Thomson: esfera positiva con electrones incrustados.'],
+ ['Materiales','Un material con 4 electrones de valencia es un…',['Conductor','Aislante','Semiconductor','Superconductor'],2,'Semiconductores (silicio, germanio) tienen 4 electrones de valencia.'],
+ ['Campo','Las líneas de campo eléctrico…',['Nacen en cargas negativas','Pueden cruzarse en campos fuertes','Están más juntas donde el campo es más intenso','Son siempre circulares'],2,'Más densidad de líneas = campo más intenso. Nacen en + y nunca se cruzan.'],
+ ['Carga','¿Cuál de estas cargas es imposible para una partícula?',['2e','−5e','3.57e','0'],2,'La carga está cuantizada: q = N·e con N entero.'],
+ ['Capacitores','Dos capacitores de 6 μF y 3 μF en serie dan…',['9 μF','2 μF','4.5 μF','18 μF'],1,'1/Ceq = 1/6 + 1/3 = 1/2 → Ceq = 2 μF. En serie es menor que el menor.'],
+ ['Capacitores','En capacitores en paralelo, ¿qué es igual en todos?',['La carga','El voltaje','La capacitancia','La energía'],1,'En paralelo todos comparten el mismo voltaje de la batería.'],
+ ['Potencial','El potencial eléctrico es una cantidad…',['Vectorial','Escalar','Adimensional','Siempre positiva'],1,'Es escalar: el potencial de varias cargas se suma algebraicamente.'],
+ ['Electrización','Acercar una barra cargada a un conductor sin tocarlo es electrización por…',['Frotamiento','Contacto','Inducción','Conducción'],2,'Inducción: los electrones se reacomodan sin contacto físico.'],
+ ['Gauss','La ley de Gauss relaciona el flujo eléctrico con…',['La masa encerrada','La carga encerrada','La corriente','La temperatura'],1,'Φ = Q_enc/ε₀.'],
+ ['Capacitores','Al insertar un dieléctrico de κ = 3 en un capacitor desconectado, el voltaje…',['Se triplica','Queda igual','Se reduce a la tercera parte','Se hace cero'],2,'V = V₀/κ = V₀/3.'],
+ ['Campo','La carga de prueba q₀ se considera…',['Negativa y grande','Positiva y pequeña','Neutra','De cualquier tamaño'],1,'Pequeña y positiva, solo detecta el campo sin alterarlo.'],
+ ['Potencial','Si dos cargas tienen signos opuestos, su energía potencial U es…',['Positiva','Negativa','Cero','Infinita'],1,'Interacción de atracción → U negativa.'],
+ ['Carga','La ley de conservación de la carga dice que la carga…',['Se crea al frotar','Se destruye al tocar tierra','No se crea ni se destruye, se transfiere','Solo existe en metales'],2,'Al frotar solo se transfieren electrones.'],
+ ['Coulomb','Calcula F entre 2 μC y 3 μC separadas 0.3 m.',['0.6 N','0.06 N','6 N','0.18 N'],0,'F = 9×10⁹·(2×10⁻⁶)(3×10⁻⁶)/0.09 = 0.054/0.09 = 0.6 N.'],
+ ['Materiales','¿Cuál de estos es aislante?',['Cobre','Agua de la tubería','Vidrio','Cuerpo humano'],2,'El vidrio es aislante; el agua de tubería y el cuerpo conducen.'],
+ ['Potencial','1 eV equivale a…',['1 J','1.6×10⁻¹⁹ J','9×10⁹ J','8.854×10⁻¹² J'],1,'Energía de un electrón acelerado por 1 V.'],
+ ['Capacitores','Capacitores de 2, 3 y 5 μF en paralelo suman…',['10 μF','0.97 μF','30 μF','5 μF'],0,'En paralelo se suman directo: 2+3+5 = 10 μF.'],
+ ['Modelos','¿Qué modelo se considera de transición entre física clásica y moderna?',['Dalton','Thomson','Rutherford','Bohr'],3,'Bohr, con niveles cuánticos.'],
+ ['Campo','Una partícula cargada en un campo uniforme se mueve parecido a…',['Un péndulo','Un proyectil en tiro parabólico','Un resorte','Un objeto en reposo'],1,'Análogo a una masa en el campo gravitacional uniforme.']];
+let qOrder=shuffle(qs.map((_,i)=>i)),qi=0,qRight=0,qDone=0;
+function showQ(){const q=qs[qOrder[qi%qs.length]];$('#qTopic').textContent=q[0];$('#qQ').textContent=q[1];$('#qExp').hidden=true;$('#qNext').hidden=true;
+  $('#qOpts').innerHTML=q[2].map((o,i)=>`<button class="opt" data-o="${i}">${String.fromCharCode(65+i)}) ${o}</button>`).join('');$('#qScore').textContent=qRight+' / '+qDone+' correctas'}
+$('#qOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||!$('#qNext').hidden)return;const q=qs[qOrder[qi%qs.length]],o=+b.dataset.o;
+  $$('#qOpts .opt')[q[3]].classList.add('right');if(o!==q[3])b.classList.add('wrong');else{qRight++;addXP(10)}qDone++;
+  $('#qExp').innerHTML=(o===q[3]?'<b class="ok">¡Correcto!</b> ':'<b class="pos">Casi.</b> ')+q[4];$('#qExp').hidden=false;$('#qNext').hidden=false;$('#qScore').textContent=qRight+' / '+qDone+' correctas'});
+$('#qNext').onclick=()=>{qi++;if(qi%qs.length===0){qOrder=shuffle(qOrder);toast('Ronda completa: '+qRight+'/'+qDone)}showQ()};showQ();
+
+/* ---------- Juego de unir ---------- */
+let mSel=null,mLeft=0,mStart=0,mTimer;
+function newMatch(){const pick=shuffle(forms.slice()).slice(0,5);mLeft=5;mSel=null;mStart=Date.now();clearInterval(mTimer);mTimer=setInterval(()=>$('#mT').textContent=Math.round((Date.now()-mStart)/1000),500);
+  const L=pick.map((f,i)=>`<button data-k="${i}" data-s="L">${f[1]}</button>`),R=shuffle(pick.map((f,i)=>`<button data-k="${i}" data-s="R">${f[0]}</button>`));
+  $('#match').innerHTML=L.map((l,i)=>l+R[i]).join('')}
+$('#match').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(!mSel||mSel.dataset.s===b.dataset.s){if(mSel)mSel.classList.remove('sel');mSel=b;b.classList.add('sel');return}
+  if(mSel.dataset.k===b.dataset.k){mSel.classList.add('done');b.classList.add('done');mLeft--;if(!mLeft){clearInterval(mTimer);addXP(15);toast('¡Listo en '+$('#mT').textContent+' s! +15 XP')}}else{b.animate?.([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:250})}
+  mSel.classList.remove('sel');mSel=null});
+$('#mNew').onclick=newMatch;newMatch();
+
+/* ---------- Cloze ---------- */
+const clozes=[
+ ['Cargas del mismo signo se {repelen} y cargas de signo contrario se {atraen}.',['neutralizan']],
+ ['La carga eléctrica neta no se {crea} ni se {destruye}, pero es {transferible} de un material a otro.',['multiplica']],
+ ['La fuerza eléctrica es directamente proporcional al {producto} de las cargas e inversamente proporcional al {cuadrado} de la {distancia}.',['suma','tiempo']],
+ ['El flujo eléctrico neto a través de una superficie {cerrada} es igual a la {carga} neta dentro de ella dividida entre {ε₀}.',['masa','k']],
+ ['Las líneas de campo nacen en cargas {positivas}, terminan en cargas {negativas} y nunca se {cruzan}.',['neutras']],
+ ['En serie todos los capacitores tienen la misma {carga}; en paralelo todos tienen el mismo {voltaje}.',['resistencia']]];
+let ci=0,cFill=[];
+function drawCloze(){const[s,extra]=clozes[ci],ans=[...s.matchAll(/\{(.+?)\}/g)].map(m=>m[1]);let k=0;
+  $('#clz').innerHTML=s.replace(/\{(.+?)\}/g,()=>{const v=cFill[k++];return`<span class="gap">${v||'&nbsp;'}</span>`});
+  const used=cFill.slice();$('#bank').innerHTML=shuffle([...ans,...extra]).map(w=>{const u=used.indexOf(w);if(u>-1){used[u]=null;return''}return`<button data-w="${w}">${w}</button>`}).join('');
+  if(cFill.length===ans.length){const ok=cFill.every((w,i)=>w===ans[i]);$('#bank').innerHTML=ok?'<b class="ok">¡Perfecto! Léela en voz alta una vez más.</b>':'<b class="pos">Algunas palabras no van ahí. Respuesta: </b>'+ans.join(', ');if(ok)addXP(8)}}
+$('#bank').addEventListener('click',e=>{const w=e.target.dataset.w;if(!w)return;cFill.push(w);drawCloze()});
+$('#clzReset').onclick=()=>{cFill=[];drawCloze()};$('#clzNext').onclick=()=>{ci=(ci+1)%clozes.length;cFill=[];drawCloze()};drawCloze();
+
+/* ---------- Mnemotecnias ---------- */
+const mns=[
+ ['Modelos atómicos en orden','“Dalton Toma Ruta en Bici”','<b>D</b>alton → <b>T</b>homson → <b>R</b>utherford → <b>B</b>ohr. Imagina: Dalton es una <b>bola de billar</b>, Thomson un <b>budín con pasas</b>, Rutherford un <b>mini sistema solar</b> vacío, Bohr una <b>escalera de órbitas</b>.'],
+ ['Métodos de electrización','“FriCoIn”: Frota, Toca, Acerca','<b>Fri</b>cción (frotar), <b>Co</b>ntacto (tocar), <b>In</b>ducción (solo acercar, sin tocar).'],
+ ['Electrones de valencia','“Pocos sueltan, cuatro dudan, muchos se aferran”','1–3 → <b>conductor</b> (los suelta fácil), 4 → <b>semiconductor</b> (duda), 5–7 → <b>aislante</b> (los aferra).'],
+ ['Ley de Coulomb','“Cargas arriba multiplicando, distancia abajo al cuadrado”','F = k·q₁q₂ / r². Si r se duplica, F baja 4 veces; si r se triplica, baja 9 veces.'],
+ ['Capacitores: qué se conserva','“Pura Vida, Sin Queja”','<b>P</b>aralelo → mismo <b>V</b>oltaje. <b>S</b>erie → misma <b>Q</b> (carga).'],
+ ['Capacitores: cómo se suman','“Paralelo se Pega directo, Serie se Suma al revés”','Paralelo: C₁ + C₂. Serie: inversos (1/C). ¡Al revés que los resistores!'],
+ ['Líneas de campo','“Salen del más, entran al menos, y jamás se cruzan”','Nacen en <span class="pos">+</span>, mueren en <span class="neg">−</span>. Juntas = campo fuerte.'],
+ ['Ley de Gauss','“Lo que sale es lo que hay dentro”','El flujo por la superficie cerrada solo depende de la carga encerrada: Φ = Q/ε₀.'],
+ ['Campo vs potencial','“E tiene flecha, V tiene número”','E es vector (suma vectorial). V es escalar (suma algebraica, con signos).'],
+ ['Dieléctrico','“κ Capacita más y Calma todo lo demás”','C sube (×κ); V y E bajan (÷κ).'],
+ ['Constantes','“Nueve mil millones” y “ocho ochenta y cinco”','k = 9×10⁹ N·m²/C² · ε₀ = 8.85×10⁻¹² C²/N·m² · e = 1.6×10⁻¹⁹ C (“uno-seis menos diecinueve”).'],
+ ['Franklin y los signos','“Vidrio con Seda es Positivo, Plástico con Piel es Negativo”','Las dos “P” del plástico y la piel dan <b>negativo</b>.'],
+ ['Palacio de la memoria','Tu casa como mapa de la unidad','Puerta: átomos · Sala: cargas y electrización · Cocina: Coulomb · Recámara: campo y Gauss · Baño: potencial · Cochera: capacitores. Recorre la casa mentalmente y “ve” cada fórmula en su lugar.']];
+$('#mn').innerHTML=mns.map(m=>`<div class="card mn"><span class="tag">${m[0]}</span><div class="hook">${m[1]}</div><p>${m[2]}</p></div>`).join('');
+
+route();
+}
+</script>
+</body>
+</html>
