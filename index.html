@@ -96,6 +96,7 @@ textarea{width:100%;min-height:120px}
 .chips button{flex:none;font-size:14px;min-height:40px}.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .lv{font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;color:#fff}.lv-1{background:var(--ok)}.lv-2{background:#d98a00}.lv-3{background:var(--pos)}
 .fields{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));margin:14px 0}
+.fld.wide{grid-column:span 2}@media(max-width:600px){.fld.wide{grid-column:auto}}
 .fld label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}.fld .u{display:flex;gap:6px;align-items:center}.fld input{width:100%}
 .ans-in{width:100%;max-width:130px}
 input.good{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}input.bad{border:2px solid var(--pos);background:color-mix(in srgb,var(--pos) 12%,var(--bg))}
@@ -114,7 +115,7 @@ input.good{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 12%
     <div class="row"><button id="pomoBtn" title="Pomodoro: 25 min de estudio, 5 de descanso">⏱ <span class="pomo" id="pomo">25:00</span></button></div>
   </div>
   <nav id="nav">
-    <a href="#lab">Laboratorio</a><a href="#temas">Aprender</a><a href="#formulas">Fórmulas</a>
+    <a href="#lab">Laboratorio</a><a href="#ejercicios">Ejercicios</a><a href="#temas">Aprender</a><a href="#formulas">Fórmulas</a>
     <a href="#tarjetas">Tarjetas</a><a href="#quiz">Quiz</a><a href="#juegos">Juegos</a><a href="#trucos">Trucos para memorizar</a>
   </nav>
 </header>
@@ -181,6 +182,14 @@ input.good{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 12%
   <h2 style="margin-top:48px" id="secDiel">Ejercicios de capacitores con dieléctricos</h2>
   <p class="lead">Fíjate cómo están acomodados los bloques: <b>lado a lado</b> se reparten el área y funcionan <b>en paralelo</b> (se suman); <b>apilados en capas</b> se reparten la distancia d y funcionan <b>en serie</b> (se suman los inversos).</p>
   <div class="card" id="exD"></div>
+</section>
+
+<!-- EJERCICIOS -->
+<section id="v-ejercicios">
+  <h2>Ejercicios por tema</h2>
+  <p class="lead">Elige un tema. Cada uno trae ejercicios de fácil a difícil con su dibujo. Escribe tus respuestas y presiona <b>Revisar</b>. Si la unidad dice, por ejemplo, <b>×10⁵ m/s</b>, escribe solo el número que va antes (si v = 3.2×10⁵ m/s, escribe 3.2). Usa signo menos cuando la respuesta sea negativa. Se acepta un margen de ±2 %.</p>
+  <div class="chips" id="topicChips" style="flex-wrap:wrap;overflow:visible"></div>
+  <div class="card" id="topicBox"></div>
 </section>
 
 <!-- TEMAS -->
@@ -292,7 +301,7 @@ const pomoDraw=()=>{$('#pomo').textContent=String(Math.floor(pomoLeft/60)).padSt
 $('#pomoBtn').onclick=()=>{pomoOn=!pomoOn;if(pomoOn){pomoI=setInterval(()=>{pomoLeft--;if(pomoLeft<=0){pomoWork=!pomoWork;pomoLeft=pomoWork?1500:300;toast(pomoWork?'¡A estudiar 25 min!':'Descanso de 5 min');if(!pomoWork)addXP(20)}pomoDraw()},1000);toast('Pomodoro iniciado')}else{clearInterval(pomoI);toast('Pomodoro en pausa')}};
 
 /* ---------- Routing ---------- */
-const views=['lab','temas','formulas','tarjetas','quiz','juegos','trucos'];
+const views=['lab','ejercicios','temas','formulas','tarjetas','quiz','juegos','trucos'];
 const route=()=>{let h=location.hash.slice(1);if(!views.includes(h))h='lab';views.forEach(v=>$('#v-'+v).classList.toggle('on',v===h));$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));if(h==='lab')requestAnimationFrame(drawField)};
 addEventListener('hashchange',route);
 
@@ -444,7 +453,7 @@ let done=store.get('exdone',{});
 function exercises(box,key,gens){
   let idx=0,ex=null,cust=null;const G=()=>idx<0?cust:gens[idx];
   const chips=()=>gens.map((g,i)=>`<button data-i="${i}" class="${i===idx?'on':''}">${done[key+i]?'✓ ':''}${i+1}. ${g.name}</button>`).join('')+(cust?`<button data-i="-1" class="${idx<0?'on':''}">★ Tu circuito</button>`:'');
-  const field=f=>`<div class="fld"><label for="${key}-${f.k}">${f.label}</label><div class="u"><input class="ans-in" id="${key}-${f.k}" data-k="${f.k}" inputmode="decimal" autocomplete="off"><span>${f.unit}</span></div><div class="fb" id="${key}-${f.k}-fb"></div></div>`;
+  const field=f=>`<div class="fld${f.opts?' wide':''}"><label for="${key}-${f.k}">${f.label}</label><div class="u">${f.opts?`<select class="ans-in" style="max-width:none" id="${key}-${f.k}" data-k="${f.k}"><option value="">Elige…</option>${f.opts.map((o,i)=>`<option value="${i}">${o}</option>`).join('')}</select>`:`<input class="ans-in" id="${key}-${f.k}" data-k="${f.k}" inputmode="decimal" autocomplete="off"><span>${f.unit}</span>`}</div><div class="fb" id="${key}-${f.k}-fb"></div></div>`;
   const cell=f=>`<td><div class="u" style="display:flex;gap:4px;align-items:center"><input class="ans-in" id="${key}-${f.k}" data-k="${f.k}" inputmode="decimal" autocomplete="off" aria-label="${f.label}"><span style="font-size:13px">${f.unit}</span></div><div class="fb" id="${key}-${f.k}-fb"></div></td>`;
   function show(rand){ex=G().gen(pk(rand));if(idx<0)ex.custom=1;
     box.innerHTML=`<div class="chips">${chips()}</div>
@@ -455,10 +464,10 @@ function exercises(box,key,gens){
      <div class="row" style="margin-top:14px"><button class="p" data-a="check">Revisar mis respuestas</button><button data-a="sol">Ver solución</button><button data-a="new">Mismo tipo, otros valores</button><button data-a="next">Siguiente ejercicio →</button></div>
      <div id="${key}-res" style="margin-top:12px;font-weight:600"></div><div class="steps sol" id="${key}-sol" hidden><b>Solución paso a paso</b><ol>${ex.steps.map(s=>'<li>'+s+'</li>').join('')}</ol></div>`}
   function all(){return ex.fields.concat(ex.table?ex.table.rows.flatMap(r=>r.cells):[])}
-  function check(){let ok=0,tot=0;all().forEach(f=>{tot++;const inp=box.querySelector('#'+key+'-'+f.k),fb=box.querySelector('#'+key+'-'+f.k+'-fb'),raw=inp.value.trim().replace(',','.'),u=parseFloat(raw);
-      const good=raw!==''&&isFinite(u)&&Math.abs(u-f.v)<=Math.max(Math.abs(f.v)*.02,.011);
+  function check(){let ok=0,tot=0;all().forEach(f=>{tot++;const inp=box.querySelector('#'+key+'-'+f.k),fb=box.querySelector('#'+key+'-'+f.k+'-fb'),raw=inp.value.trim().replace(',','.').replace('−','-'),u=parseFloat(raw);
+      const good=f.opts?(raw!==''&&+raw===f.v):(raw!==''&&isFinite(u)&&Math.abs(u-f.v)<=Math.max(Math.abs(f.v)*.02,.011));
       inp.classList.toggle('good',good);inp.classList.toggle('bad',!good);fb.className='fb '+(good?'good':'bad');
-      fb.textContent=good?'✓ Correcto':(raw===''?'Sin respuesta · ':'✗ ')+'Era '+fmt(f.v)+' '+f.unit;if(good)ok++});
+      fb.textContent=good?'✓ Correcto':(raw===''?'Sin respuesta · ':'✗ ')+'Era '+(f.opts?f.opts[f.v]:fmt(f.v)+' '+f.unit);if(good)ok++});
     box.querySelector('#'+key+'-res').innerHTML=ok===tot?`<span class="ok">¡Todo correcto! ${ok}/${tot} 🎉</span>`:`<span>${ok} de ${tot} correctas. Revisa la solución para ver dónde te equivocaste.</span>`;
     box.querySelector('#'+key+'-sol').hidden=false;
     if(!ex.scored){ex.scored=1;addXP(ok*2+(ok===tot?10:0));if(ok===tot&&!done[key+idx]&&!ex.custom){done[key+idx]=1;store.set('exdone',done);box.querySelector('.chips').innerHTML=chips()}}}
@@ -748,6 +757,220 @@ const mns=[
  ['Franklin y los signos','“Vidrio con Seda es Positivo, Plástico con Piel es Negativo”','Las dos “P” del plástico y la piel dan <b>negativo</b>.'],
  ['Palacio de la memoria','Tu casa como mapa de la unidad','Puerta: átomos · Sala: cargas y electrización · Cocina: Coulomb · Recámara: campo y Gauss · Baño: potencial · Cochera: capacitores. Recorre la casa mentalmente y “ve” cada fórmula en su lugar.']];
 $('#mn').innerHTML=mns.map(m=>`<div class="card mn"><span class="tag">${m[0]}</span><div class="hook">${m[1]}</div><p>${m[2]}</p></div>`).join('');
+
+/* ---------- Ejercicios por tema ---------- */
+const K=9e9,QE=1.6e-19,ME=9.1e-31,MP=1.67e-27,EPS=8.854e-12;
+const sf=(k,label,unit,v)=>{const a=Math.abs(v);if(a===0||(a>=0.01&&a<1e4))return{k,label,unit,v};const n=Math.floor(Math.log10(a));return{k,label,unit:'×10'+sup(n)+' '+unit,v:v/10**n}};
+const ch3=(k,label,opts,v)=>({k,label,opts,v});
+const SV=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" font-family="Inter,sans-serif" font-size="15" fill="currentColor" role="img" aria-label="Dibujo del ejercicio">${inner}</svg>`;
+const qc=q=>q>0?'var(--pos)':q<0?'var(--neg)':'var(--mute)';
+const CH=(x,y,q,lab,r=20,under)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${qc(q)}"/><text x="${x}" y="${y+r*.36}" text-anchor="middle" fill="#fff" font-size="${r*1.1}" font-weight="700">${q>0?'+':q<0?'−':'?'}</text>`+(lab?`<text x="${x}" y="${y-r-10}" text-anchor="middle" font-weight="700">${lab}</text>`:'')+(under?`<text x="${x}" y="${y+r+20}" text-anchor="middle" font-size="14">${under}</text>`:'');
+const AR=(x1,y1,x2,y2,c='var(--spark)',w=4)=>{const a=Math.atan2(y2-y1,x2-x1),h=12,s=Math.sin(a),co=Math.cos(a);return`<line x1="${x1}" y1="${y1}" x2="${x2-co*h*.8}" y2="${y2-s*h*.8}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><polygon points="${x2},${y2} ${x2-h*co+h*.55*s},${y2-h*s-h*.55*co} ${x2-h*co-h*.55*s},${y2-h*s+h*.55*co}" fill="${c}"/>`};
+const DIM=(x1,x2,y,t)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="var(--mute)" stroke-dasharray="5 4"/><line x1="${x1}" y1="${y-7}" x2="${x1}" y2="${y+7}" stroke="var(--mute)"/><line x1="${x2}" y1="${y-7}" x2="${x2}" y2="${y+7}" stroke="var(--mute)"/><text x="${(x1+x2)/2}" y="${y+22}" text-anchor="middle" fill="var(--mute)" font-size="14">${t}</text>`;
+const TX=(x,y,t,a='start',o='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${o}>${t}</text>`;
+const PT=(x,y,l)=>`<circle cx="${x}" cy="${y}" r="6" fill="var(--spark)" stroke="var(--ink)"/>${TX(x,y-14,l,'middle','font-weight="700"')}`;
+const fx=v=>sci(v).replace('1.00 × ','');
+const PERM=[[0,1,2,3],[2,0,3,1],[1,3,0,2],[3,2,1,0]];
+
+/* líneas de campo dibujadas como SVG */
+function fieldLines(cs,W=520,H=250,hide=true){
+  const E=(x,y)=>{let ex=0,ey=0;cs.forEach(c=>{const dx=x-c.x,dy=y-c.y,r2=dx*dx+dy*dy+1,r=Math.sqrt(r2);ex+=c.q*dx/(r2*r);ey+=c.q*dy/(r2*r)});return[ex,ey]};
+  const pos=cs.filter(c=>c.q>0),src=pos.length?pos:cs,dir=pos.length?1:-1;let o='';
+  src.forEach(s=>{for(let i=0;i<14;i++){const a=i/14*Math.PI*2+.11;let x=s.x+Math.cos(a)*22,y=s.y+Math.sin(a)*22,d=`M${x.toFixed(1)},${y.toFixed(1)}`,mk=null;
+    for(let k=0;k<700;k++){const[ex,ey]=E(x,y),m=Math.hypot(ex,ey)||1;x+=dir*3*ex/m;y+=dir*3*ey/m;d+=`L${x.toFixed(1)},${y.toFixed(1)}`;if(k===26)mk=[x,y,ex/m,ey/m];
+      if(x<-20||y<-20||x>W+20||y>H+20)break;if(cs.some(c=>c.q*dir<0&&Math.hypot(x-c.x,y-c.y)<22))break}
+    o+=`<path d="${d}" fill="none" stroke="var(--mute)" stroke-width="1.5"/>`;
+    if(mk){const[ax,ay,ux,uy]=mk;o+=`<polygon points="${ax+ux*8},${ay+uy*8} ${ax-uy*6-ux*5},${ay+ux*6-uy*5} ${ax+uy*6-ux*5},${ay-ux*6-uy*5}" fill="var(--spark)"/>`}}});
+  cs.forEach(c=>o+=hide?`<circle cx="${c.x}" cy="${c.y}" r="20" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.5"/><text x="${c.x}" y="${c.y+6}" text-anchor="middle" font-weight="700" font-size="17">${c.l}</text>`:CH(c.x,c.y,c.q,c.l));
+  return SV(W,H,`<rect width="${W}" height="${H}" fill="none"/>`+o)}
+
+/* escenas de electrización */
+const scene={
+ f:`<rect x="20" y="70" width="140" height="18" rx="9" fill="var(--mute)" transform="rotate(-12 90 79)"/><path d="M60 52 q10 -14 20 0 t20 0 t20 0 v40 q-10 14 -20 0 t-20 0 t-20 0z" fill="var(--spark)" opacity=".85"/><path d="M50 40 h-22 M50 48 h-16 M140 40 h22 M140 48 h16" stroke="var(--ink)" stroke-width="2"/>${[40,110,140].map(x=>TX(x,112,'−','middle','fill="var(--neg)" font-size="22" font-weight="700"')).join('')}`,
+ c:`<rect x="6" y="66" width="104" height="16" rx="8" fill="var(--mute)"/><circle cx="140" cy="74" r="32" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>${[[30,62],[70,62],[132,60],[150,84],[128,88]].map(([x,y])=>TX(x,y,'−','middle','fill="var(--neg)" font-size="20" font-weight="700"')).join('')}`,
+ i:`<rect x="4" y="66" width="90" height="16" rx="8" fill="var(--mute)"/><circle cx="142" cy="74" r="32" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>${[[24,62],[60,62]].map(([x,y])=>TX(x,y,'−','middle','fill="var(--neg)" font-size="20" font-weight="700"')).join('')}${[[121,68],[121,88]].map(([x,y])=>TX(x,y,'+','middle','fill="var(--pos)" font-size="18" font-weight="700"')).join('')}${[[163,68],[163,88]].map(([x,y])=>TX(x,y,'−','middle','fill="var(--neg)" font-size="20" font-weight="700"')).join('')}`};
+const atomV=(n,cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="13" fill="var(--pos)"/><circle cx="${cx}" cy="${cy}" r="30" fill="none" stroke="var(--mute)"/><circle cx="${cx}" cy="${cy}" r="56" fill="none" stroke="var(--mute)"/>`+[0,1].map(i=>`<circle cx="${cx+30*Math.cos(i*Math.PI+.5)}" cy="${cy+30*Math.sin(i*Math.PI+.5)}" r="5" fill="var(--neg)"/>`).join('')+Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2-Math.PI/2;return`<circle cx="${cx+56*Math.cos(a)}" cy="${cy+56*Math.sin(a)}" r="6.5" fill="var(--neg)"/>`}).join('');
+
+const TOPICS=[
+{n:'Modelos atómicos',g:[
+ {name:'Identifica el modelo',lv:1,gen:p=>{const pm=p(PERM),names=['Dalton','Thomson','Rutherford','Bohr'],ord=pm.map(i=>names[i]),L='ABCD';
+  return{title:'¿Qué modelo atómico es cada dibujo?',text:'Observa los cuatro dibujos y escribe a qué científico corresponde cada uno. Luego responde la pregunta de abajo.',
+   fig:SV(580,170,ord.map((m,i)=>`<g transform="translate(${i*145+10},6)"><svg width="125" height="100" viewBox="0 0 120 90">${modelSVG[m]}</svg>${TX(62,128,'Dibujo '+L[i],'middle','font-weight="700"')}</g>`).join('')),
+   fields:[...ord.map((m,i)=>ch3('m'+i,'Dibujo '+L[i],names,names.indexOf(m))),ch3('nuc','¿Qué modelo propuso por primera vez un núcleo positivo y el átomo casi vacío?',names,2)],
+   steps:[`<b>Dalton</b>: bola sólida e indivisible.`,`<b>Thomson</b>: esfera positiva con electrones incrustados (budín con pasas).`,`<b>Rutherford</b>: núcleo positivo pequeño, electrones en órbitas, átomo casi vacío.`,`<b>Bohr</b>: electrones en órbitas o niveles definidos (capas concéntricas).`,`Truco: “Dalton Toma Ruta en Bici” para el orden D-T-R-B.`]}}},
+ {name:'Postulados',lv:2,gen:p=>{const names=['Dalton','Thomson','Rutherford','Bohr'];
+  return{title:'¿Quién lo dijo?',text:'Relaciona cada postulado con su modelo.',
+   fig:SV(580,110,names.map((m,i)=>`<g transform="translate(${i*145+20},4)"><svg width="100" height="80" viewBox="0 0 120 90">${modelSVG[m]}</svg>${TX(50,100,m,'middle','font-size="13"')}</g>`).join('')),
+   fields:[ch3('a','“Los átomos de un elemento son idénticos e indivisibles”',names,0),ch3('b','“Los electrones están en reposo dentro de una esfera positiva”',names,1),ch3('c','“Los electrones giran en capas o niveles cuánticos definidos”',names,3),ch3('d','“La suma de las cargas de los electrones iguala la del núcleo, el átomo es neutro”',names,2)],
+   steps:['Dalton: materia hecha de átomos idénticos e indivisibles; introduce la molécula.','Thomson: modelo estático, electrones en reposo en esfera positiva.','Rutherford: núcleo central positivo, átomo casi vacío, átomo neutro.','Bohr: electrones en órbitas o niveles cuánticos; transición entre física clásica y moderna.']}}}]},
+{n:'Carga eléctrica',g:[
+ {name:'Electrones de más',lv:1,gen:p=>{const N=p([2.5,5,1.25,7.5])*1e13,q=-N*QE*1e6;
+  return{title:'¿Cuánta carga tiene?',text:`Una esfera tiene <b>${fx(N)} electrones de más</b>. ¿Cuál es su carga en μC? (escribe el signo)`,
+   fig:SV(520,220,`<circle cx="160" cy="110" r="86" fill="var(--neg)" opacity=".13" stroke="var(--neg)" stroke-width="2"/>${[[110,70],[160,55],[210,75],[95,115],[140,105],[185,100],[225,125],[120,155],[170,150],[210,165],[150,190]].map(([x,y])=>TX(x,y,'−','middle','fill="var(--neg)" font-size="26" font-weight="700"')).join('')}${TX(290,95,'Electrones de más:','start','fill="var(--mute)"')}${TX(290,130,'N = '+fx(N),'start','font-size="22" font-weight="700"')}${TX(290,165,'e = 1.6 × 10⁻¹⁹ C','start','fill="var(--mute)"')}`),
+   fields:[{k:'q',label:'Carga q',unit:'μC',v:q}],
+   steps:['La carga está cuantizada: q = N·e.',`q = −(${fx(N)})(1.6×10⁻¹⁹) = ${sci(q*1e-6)} C`,`Pasa a μC (1 μC = 10⁻⁶ C): q = <b>${fmt(q)} μC</b>. Es negativa porque sobran electrones.`]}}},
+ {name:'Electrones perdidos',lv:1,gen:p=>{const q=p([8,3.2,16,4.8]),N=q*1e-6/QE;
+  return{title:'¿Cuántos electrones perdió?',text:`Después de frotarla, una barra de vidrio queda con carga <b>+${q} μC</b>. ¿Cuántos electrones perdió?`,
+   fig:SV(520,200,`<rect x="40" y="85" width="230" height="34" rx="17" fill="var(--pos)" opacity=".2" stroke="var(--pos)" stroke-width="2"/>${[70,110,150,190,230].map(x=>TX(x,110,'+','middle','fill="var(--pos)" font-size="24" font-weight="700"')).join('')}${[[300,60],[330,110],[300,160]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="var(--neg)"/>`+AR(x+14,y,x+70,y,'var(--neg)',3)).join('')}${TX(155,160,'q = +'+q+' μC','middle','font-weight="700" font-size="18"')}${TX(420,115,'N = ?','start','font-weight="700" font-size="20"')}`),
+   fields:[sf('n','Electrones perdidos N','electrones',N)],
+   steps:['Despeja N de q = N·e: N = q / e.',`N = (${q}×10⁻⁶ C) / (1.6×10⁻¹⁹ C) = <b>${fx(N)} electrones</b>`,'Quedó positiva porque perdió electrones: el número de protones ya es mayor.']}}},
+ {name:'Contacto y conservación',lv:2,gen:p=>{const[q1,q2]=p([[6,-2],[8,4],[-4,10],[-9,3]]),qf=(q1+q2)/2,dq=Math.abs(q1-qf),N=dq*1e-6/QE;
+  return{title:'Dos esferas idénticas se tocan',text:`Dos esferas conductoras idénticas tienen <b>A = ${q1} μC</b> y <b>B = ${q2} μC</b>. Se tocan y se separan. ¿Qué carga queda en cada una? ¿Cuántos electrones pasaron y hacia dónde?`,
+   fig:SV(560,200,`${TX(140,26,'Antes','middle','font-weight="700"')}${CH(95,100,q1,'A',36,q1+' μC')}${CH(185,100,q2,'B',36,q2+' μC')}${AR(270,100,320,100,'var(--ink)',3)}${TX(420,26,'Después de tocarse','middle','font-weight="700"')}${CH(375,100,0,'A',36,'? μC')}${CH(465,100,0,'B',36,'? μC')}`),
+   fields:[{k:'qf',label:'Carga final de cada esfera',unit:'μC',v:qf},sf('n','Electrones transferidos','electrones',N),ch3('d','¿Hacia dónde se movieron los electrones?',['De la esfera A a la B','De la esfera B a la A'],qf<q1?1:0)],
+   steps:['Conservación de la carga: la carga total no se crea ni se destruye.',`Total = ${q1} + (${q2}) = ${q1+q2} μC. Como son idénticas, se reparte a la mitad: <b>${fmt(qf)} μC</b> cada una.`,`La esfera A cambió ${fmt(dq)} μC → N = ${fmt(dq)}×10⁻⁶ / 1.6×10⁻¹⁹ = <b>${fx(N)} electrones</b>.`,qf<q1?'A quedó menos positiva (o más negativa): recibió electrones, que vinieron de B.':'A quedó más positiva: perdió electrones, que se fueron a B.']}}}]},
+{n:'Electrización',g:[
+ {name:'¿Qué método es?',lv:1,gen:p=>{const pm=p([[0,1,2],[2,0,1],[1,2,0]]),ks=['f','c','i'],names=['Frotamiento','Contacto','Inducción'],L='ABC';
+  return{title:'Identifica el método de electrización',text:'Observa cada escena. La barra gris está cargada negativamente.',
+   fig:SV(600,190,pm.map((m,i)=>`<g transform="translate(${i*200+10},10)">${scene[ks[m]]}${TX(90,165,'Escena '+L[i],'middle','font-weight="700"')}</g>`).join('')),
+   fields:[...pm.map((m,i)=>ch3('e'+i,'Escena '+L[i],names,m)),ch3('x','¿Cuál método NO necesita tocar el objeto?',names,2)],
+   steps:['<b>Frotamiento</b>: dos materiales se frotan y se transfieren electrones (peinarse, acariciar a un gato).','<b>Contacto</b>: la barra cargada toca al cuerpo neutro y le pasa parte de su carga; los dos quedan con el mismo signo.','<b>Inducción</b>: la barra solo se acerca; los electrones del conductor se reacomodan (cargas opuestas del lado cercano).','Truco “FriCoIn”: Frota, Toca, Acerca.']}}},
+ {name:'Signos tras electrizar',lv:2,gen:p=>{const sg=p([-1,1]),s=sg<0?'negativa':'positiva',o=sg<0?'positiva':'negativa',opts=['Positiva','Negativa','Neutra'];
+  return{title:'¿Con qué signo queda?',text:`Una barra con carga <b>${s}</b> se usa sobre una esfera conductora neutra. Responde qué carga aparece en cada caso.`,
+   fig:SV(600,190,['c','i'].map((m,i)=>`<g transform="translate(${i*260+60},10)">${sg<0?scene[m]:scene[m].replace(/var\(--(neg|pos)\)/g,(x,c)=>c==='neg'?'var(--pos)':'var(--neg)').replace(/>([−+])</g,(x,c)=>'>'+(c==='−'?'+':'−')+'<')}${TX(90,165,i?'Inducción':'Contacto','middle','font-weight="700"')}</g>`).join('')),
+   fields:[ch3('a','Por contacto, la esfera queda…',opts,sg<0?1:0),ch3('b','Por inducción, el lado de la esfera más cercano a la barra queda…',opts,sg<0?0:1),ch3('c','Por inducción, el lado más lejano queda…',opts,sg<0?1:0)],
+   steps:[`Por <b>contacto</b> la esfera recibe parte de la carga de la barra: queda <b>${s}</b>, del mismo signo.`,`Por <b>inducción</b> la barra atrae cargas opuestas: el lado cercano queda <b>${o}</b> y el lejano <b>${s}</b>. La esfera en total sigue neutra.`]}}}]},
+{n:'Materiales',g:[
+ {name:'Clasifica por valencia',lv:1,gen:p=>{const ns=p([[1,4,6],[3,7,4],[4,2,5],[6,3,4]]),opts=['Conductor','Semiconductor','Aislante'],cls=n=>n<=3?0:n===4?1:2,L='ABC';
+  return{title:'¿Conductor, semiconductor o aislante?',text:'Cuenta los electrones de la <b>última órbita</b> (electrones de valencia) de cada átomo y clasifícalo.',
+   fig:SV(600,200,ns.map((n,i)=>`<g>${atomV(n,100+i*200,90)}${TX(100+i*200,188,'Átomo '+L[i],'middle','font-weight="700"')}</g>`).join('')),
+   fields:[...ns.map((n,i)=>({k:'n'+i,label:'Electrones de valencia de '+L[i],unit:'',v:n})),...ns.map((n,i)=>ch3('t'+i,'El átomo '+L[i]+' es…',opts,cls(n)))],
+   steps:['Conductor: 1 a 3 electrones de valencia (plata, cobre, oro, aluminio).','Semiconductor: 4 electrones de valencia (silicio, germanio).','Aislante: 5 a 7 electrones de valencia (plástico, vidrio, madera).',...ns.map((n,i)=>`Átomo ${L[i]}: ${n} electrones → <b>${opts[cls(n)]}</b>`)]}}},
+ {name:'Ejemplos reales',lv:2,gen:p=>{const opts=['Conductor','Semiconductor','Aislante','Superconductor'],set=p([[['Cobre',0],['Silicio',1],['Vidrio',2],['Material a temperatura muy baja con resistencia cero',3]],[['Plata',0],['Germanio',1],['Madera',2],['Agua químicamente pura',2]],[['Cuerpo humano',0],['Plástico',2],['Aluminio',0],['Silicio',1]]]);
+  return{title:'Clasifica estos materiales',text:'Elige el tipo de cada material.',
+   fig:SV(600,120,set.map((m,i)=>`<g transform="translate(${i*150},0)"><rect x="15" y="15" width="120" height="60" rx="12" fill="${KCOL[i]}" opacity=".85"/>${TX(75,51,m[0].length>14?'Material '+(i+1):m[0],'middle','font-weight="700" fill="#111"')}</g>`).join('')),
+   fields:set.map((m,i)=>ch3('m'+i,m[0].length>14?'Material '+(i+1)+': '+m[0]:m[0],opts,m[1])),
+   steps:['Conductor: los electrones se mueven libremente (metales, cuerpo humano, agua de la tubería).','Semiconductor: a veces conduce y a veces aísla (silicio, germanio).','Aislante o dieléctrico: los electrones no se mueven con libertad (plástico, vidrio, madera, agua pura).','Superconductor: resistencia cero a temperaturas muy bajas.']}}}]},
+{n:'Ley de Coulomb',g:[
+ {name:'Fuerza entre 2 cargas',lv:1,gen:p=>{const[q1,q2]=p([[3,-5],[4,6],[-2,-8],[5,-2]]),r=p([.3,.2,.5,.1]),F=K*Math.abs(q1*q2)*1e-12/r**2,rep=q1*q2>0;
+  return{title:'Fuerza entre dos cargas puntuales',text:`q₁ = <b>${q1} μC</b> y q₂ = <b>${q2} μC</b> están separadas <b>${r} m</b>. Calcula la fuerza y di si es de atracción o repulsión.`,
+   fig:SV(520,210,`${CH(140,95,q1,'q₁ = '+q1+' μC',26)}${CH(380,95,q2,'q₂ = '+q2+' μC',26)}${DIM(140,380,160,'r = '+r+' m')}`),
+   fields:[{k:'f',label:'Fuerza F',unit:'N',v:F},ch3('t','Tipo de fuerza',['Atracción','Repulsión'],rep?1:0)],
+   steps:['F = k·|q₁·q₂| / r², con k = 9×10⁹ N·m²/C²',`F = (9×10⁹)(${Math.abs(q1)}×10⁻⁶)(${Math.abs(q2)}×10⁻⁶) / (${r})² = <b>${fmt(F)} N</b>`,rep?'Mismo signo → se repelen.':'Signos contrarios → se atraen.']}}},
+ {name:'Encuentra la distancia',lv:2,gen:p=>{const[q1,q2,F]=p([[2,8,3.6],[5,5,10],[3,12,0.9],[4,9,8.1]]),r=Math.sqrt(K*q1*q2*1e-12/F);
+  return{title:'¿A qué distancia están?',text:`Dos cargas de <b>${q1} μC</b> y <b>${q2} μC</b> se repelen con una fuerza de <b>${F} N</b>. ¿Qué distancia las separa?`,
+   fig:SV(520,210,`${CH(140,95,q1,'q₁ = '+q1+' μC',24)}${CH(380,95,q2,'q₂ = '+q2+' μC',24)}${AR(110,95,50,95)}${AR(410,95,470,95)}${TX(60,80,'F','middle','font-weight="700"')}${TX(460,80,'F','middle','font-weight="700"')}${DIM(140,380,160,'r = ?')}`),
+   fields:[{k:'r',label:'Distancia r',unit:'m',v:r},{k:'cm',label:'Distancia en centímetros',unit:'cm',v:r*100}],
+   steps:['Despeja r de F = k·q₁q₂/r²: r = √(k·q₁q₂ / F)',`r = √[(9×10⁹)(${q1}×10⁻⁶)(${q2}×10⁻⁶) / ${F}] = √${fmt(K*q1*q2*1e-12/F)} = <b>${fmt(r)} m</b> = <b>${fmt(r*100)} cm</b>`]}}},
+ {name:'Tres cargas en línea',lv:3,gen:p=>{const[q1,q2,q3,d1,d2]=p([[4,-3,2,.3,.2],[-6,5,3,.4,.2],[2,2,-1,.1,.1],[5,-8,4,.3,.3]]),x3=d1+d2,F13=K*q1*q3*1e-12/x3**2,F23=K*q2*q3*1e-12/d2**2,Fn=F13+F23,sc=400/x3,X2=60+d1*sc;
+  return{title:'Superposición: fuerza neta sobre q₃',text:`Tres cargas en línea recta: q₁ = <b>${q1} μC</b>, q₂ = <b>${q2} μC</b> y q₃ = <b>${q3} μC</b>. Calcula la fuerza de cada una sobre q₃ y la fuerza neta. Usa signo: <b>+ hacia la derecha</b>, − hacia la izquierda.`,
+   fig:SV(520,200,`<line x1="30" y1="90" x2="500" y2="90" stroke="var(--line)" stroke-width="2"/>${CH(60,90,q1,'q₁ = '+q1+' μC',20)}${CH(X2,90,q2,'q₂ = '+q2+' μC',20)}${CH(460,90,q3,'q₃ = '+q3+' μC',20)}${DIM(60,X2,140,d1+' m')}${DIM(X2,460,140,d2+' m')}${TX(460,185,'F neta = ?','middle','font-weight="700"')}`),
+   fields:[{k:'f13',label:'F₁₃ (de q₁ sobre q₃)',unit:'N',v:F13},{k:'f23',label:'F₂₃ (de q₂ sobre q₃)',unit:'N',v:F23},{k:'fn',label:'Fuerza neta sobre q₃',unit:'N',v:Fn}],
+   steps:[`Distancias a q₃: de q₁ son ${fmt(x3)} m, de q₂ son ${d2} m.`,`F₁₃ = k·q₁q₃/r² = (9×10⁹)(${q1}×10⁻⁶)(${q3}×10⁻⁶)/(${fmt(x3)})² = <b>${fmt(F13)} N</b> (${F13>0?'repulsión, empuja a la derecha':'atracción, jala a la izquierda'})`,`F₂₃ = (9×10⁹)(${q2}×10⁻⁶)(${q3}×10⁻⁶)/(${d2})² = <b>${fmt(F23)} N</b> (${F23>0?'empuja a la derecha':'jala a la izquierda'})`,`Superposición (suma vectorial en una línea): F = ${fmt(F13)} + (${fmt(F23)}) = <b>${fmt(Fn)} N</b>, ${Fn>0?'hacia la derecha':'hacia la izquierda'}.`]}}}]},
+{n:'Campo eléctrico',g:[
+ {name:'E = F / q₀',lv:1,gen:p=>{const[q0,F]=p([[2,.8],[5,.5],[4,1.2],[0.5,0.02]]),E=F/(q0*1e-6);
+  return{title:'Campo a partir de la fuerza',text:`Una carga de prueba de <b>+${q0} μC</b> colocada en un punto siente una fuerza de <b>${F} N</b> hacia la derecha. ¿Cuánto vale el campo eléctrico ahí?`,
+   fig:SV(520,190,`${CH(170,95,1,'q₀ = +'+q0+' μC',16)}${AR(190,95,360,95)}${TX(280,80,'F = '+F+' N','middle','font-weight="700"')}${TX(420,100,'E = ?','start','font-weight="700" font-size="20"')}`),
+   fields:[sf('e','Campo eléctrico E','N/C',E),ch3('d','Dirección del campo',['Hacia la derecha','Hacia la izquierda'],0)],
+   steps:['E = F / q₀',`E = ${F} N / ${q0}×10⁻⁶ C = <b>${sci(E)} N/C</b>`,'Como q₀ es positiva, E apunta igual que la fuerza: hacia la derecha.']}}},
+ {name:'Campo de una carga puntual',lv:2,gen:p=>{const[q,r]=p([[5,.3],[-8,.2],[3,.1],[-2,.4]]),E=K*Math.abs(q)*1e-6/r**2,Fe=QE*E;
+  return{title:'Campo producido por una carga',text:`Una carga de <b>${q} μC</b> está a <b>${r} m</b> del punto P. Calcula el campo en P y la fuerza que sentiría un electrón colocado ahí.`,
+   fig:SV(520,190,`${CH(130,95,q,'q = '+q+' μC',24)}${PT(390,95,'P')}${DIM(130,390,145,'r = '+r+' m')}`),
+   fields:[sf('e','Campo E en P','N/C',E),ch3('d','El campo en P apunta…',['Alejándose de la carga','Hacia la carga'],q>0?0:1),sf('f','Fuerza sobre un electrón en P','N',Fe)],
+   steps:['E = k·|q| / r²',`E = (9×10⁹)(${Math.abs(q)}×10⁻⁶)/(${r})² = <b>${sci(E)} N/C</b>`,q>0?'Carga positiva: las líneas salen, E apunta alejándose.':'Carga negativa: las líneas entran, E apunta hacia la carga.',`Fuerza sobre el electrón: F = e·E = (1.6×10⁻¹⁹)(${sci(E)}) = <b>${sci(Fe)} N</b>, en sentido contrario a E.`]}}},
+ {name:'Dos cargas: campo neto',lv:3,gen:p=>{const[q1,q2,D,a]=p([[6,-4,.6,.2],[5,5,.5,.2],[-3,6,.4,.1],[8,2,.6,.4]]),E1=K*q1*1e-6/a**2,E2=-K*q2*1e-6/(D-a)**2,En=E1+E2,X=60+a/D*400;
+  return{title:'Campo neto en un punto entre dos cargas',text:`q₁ = <b>${q1} μC</b> y q₂ = <b>${q2} μC</b> están separadas <b>${D} m</b>. P está a <b>${a} m</b> de q₁. Calcula el campo de cada carga en P y el campo neto (<b>+ hacia la derecha</b>).`,
+   fig:SV(520,190,`<line x1="30" y1="85" x2="500" y2="85" stroke="var(--line)" stroke-width="2"/>${CH(60,85,q1,'q₁ = '+q1+' μC',20)}${CH(460,85,q2,'q₂ = '+q2+' μC',20)}${PT(X,85,'P')}${DIM(60,X,130,a+' m')}${DIM(X,460,130,fmt(D-a)+' m')}`),
+   fields:[sf('e1','E₁ (de q₁, con signo)','N/C',E1),sf('e2','E₂ (de q₂, con signo)','N/C',E2),sf('en','E neto en P','N/C',En)],
+   steps:[`E₁ = k·q₁/r₁² = (9×10⁹)(${q1}×10⁻⁶)/(${a})² → ${q1>0?'q₁ positiva: en P (a su derecha) apunta a la derecha':'q₁ negativa: en P apunta hacia q₁, a la izquierda'}: <b>${sci(E1)} N/C</b>`,`E₂ = k·q₂/r₂² con r₂ = ${fmt(D-a)} m → ${q2>0?'q₂ positiva: en P (a su izquierda) apunta a la izquierda':'q₂ negativa: apunta hacia q₂, a la derecha'}: <b>${sci(E2)} N/C</b>`,`E neto = E₁ + E₂ = <b>${sci(En)} N/C</b> (${En>0?'hacia la derecha':'hacia la izquierda'})`]}}}]},
+{n:'Líneas de campo',g:[
+ {name:'Lee el dibujo',lv:1,gen:p=>{const[a,b]=p([[1,-1],[1,1],[-1,-1],[-1,1]]),opts=['Positiva','Negativa'];
+  return{title:'¿De qué signo son las cargas?',text:'Las flechas amarillas muestran hacia dónde apunta el campo. Deduce el signo de A y de B.',
+   fig:fieldLines([{x:170,y:125,q:a,l:'A'},{x:350,y:125,q:b,l:'B'}]),
+   fields:[ch3('a','Carga A',opts,a>0?0:1),ch3('b','Carga B',opts,b>0?0:1),ch3('c','Entre A y B la fuerza es de…',['Atracción','Repulsión'],a*b>0?1:0)],
+   steps:['Las líneas <b>nacen en cargas positivas</b> (las flechas salen) y <b>terminan en negativas</b> (las flechas entran).',`A: las flechas ${a>0?'salen → positiva':'entran → negativa'}. B: ${b>0?'salen → positiva':'entran → negativa'}.`,a*b>0?'Mismo signo: las líneas se esquivan y las cargas se repelen.':'Signos contrarios: las líneas van de una a otra y las cargas se atraen.']}}},
+ {name:'Propiedades',lv:2,gen:p=>{const yn=['Verdadero','Falso'];
+  return{title:'Verdadero o falso sobre las líneas de campo',text:'Observa el dibujo de un dipolo y responde.',
+   fig:fieldLines([{x:180,y:125,q:1,l:''},{x:340,y:125,q:-1,l:''}],520,250,false),
+   fields:[ch3('a','Dos líneas de campo pueden cruzarse',yn,1),ch3('b','Donde las líneas están más juntas, el campo es más intenso',yn,0),ch3('c','Las líneas nacen en la carga negativa',yn,1),ch3('d','En un campo uniforme las líneas son rectas, paralelas e igual de espaciadas',yn,0),ch3('e','Quien introdujo las “líneas de fuerza” fue Faraday',yn,0)],
+   steps:['Nunca se cruzan: E tendría dos direcciones en el mismo punto.','Más juntas = campo más intenso.','Nacen en + y terminan en −.','Campo uniforme: rectas, paralelas y con espaciado uniforme.','Michael Faraday las llamó “líneas de fuerza”.']}}}]},
+{n:'Movimiento en un campo',g:[
+ {name:'Protón acelerado',lv:2,gen:p=>{const[E,d]=p([[2000,.02],[5000,.05],[1000,.01],[3000,.04]]),F=QE*E,a=F/MP,v=Math.sqrt(2*a*d),t=v/a;
+  return{title:'Un protón entre dos placas',text:`Un protón parte del reposo junto a la placa positiva y cruza un campo uniforme de <b>${E} N/C</b> hasta la otra placa, a <b>${d} m</b>. Calcula la fuerza, la aceleración, la velocidad al llegar y el tiempo. (m<sub>p</sub> = 1.67×10⁻²⁷ kg)`,
+   fig:SV(520,240,`<rect x="70" y="30" width="12" height="160" fill="var(--pos)"/><rect x="438" y="30" width="12" height="160" fill="var(--neg)"/>${TX(76,22,'+','middle','fill="var(--pos)" font-weight="700" font-size="20"')}${TX(444,22,'−','middle','fill="var(--neg)" font-weight="700" font-size="22"')}${[60,160].map(y=>AR(110,y,420,y,'var(--mute)',1.5)).join('')}${CH(110,110,1,'',13)}${AR(130,110,230,110)}${TX(260,135,'E = '+E+' N/C','middle','fill="var(--mute)"')}${DIM(82,438,215,'d = '+d+' m')}`),
+   fields:[sf('f','Fuerza F = qE','N',F),sf('a','Aceleración a','m/s²',a),sf('v','Velocidad final v','m/s',v),sf('t','Tiempo t','s',t)],
+   steps:[`F = q·E = (1.6×10⁻¹⁹)(${E}) = <b>${sci(F)} N</b>`,`F = m·a → a = F/m = ${sci(F)} / 1.67×10⁻²⁷ = <b>${sci(a)} m/s²</b>`,`Parte del reposo con a constante: v² = 2·a·d → v = √(2·${sci(a)}·${d}) = <b>${sci(v)} m/s</b>`,`t = v / a = <b>${sci(t)} s</b>`]}}},
+ {name:'Electrón desviado (tiro parabólico)',lv:3,gen:p=>{const[v0,L,E]=p([[2e7,.05,2000],[3e7,.04,4000],[1e7,.03,500],[4e7,.06,6000]]),a=QE*E/ME,t=L/v0,y=.5*a*t*t;
+  return{title:'Electrón que entra entre dos placas',text:`Un electrón entra horizontalmente a <b>${sci(v0)} m/s</b> entre dos placas de <b>${L*100} cm</b> de largo. El campo es de <b>${E} N/C</b> y apunta hacia arriba (placa positiva abajo). ¿Cuánto se desvía al salir? (m<sub>e</sub> = 9.1×10⁻³¹ kg)`,
+   fig:SV(520,250,`<rect x="130" y="40" width="300" height="10" fill="var(--neg)"/><rect x="130" y="190" width="300" height="10" fill="var(--pos)"/>${TX(440,50,'−','start','fill="var(--neg)" font-weight="700" font-size="22"')}${TX(440,202,'+','start','fill="var(--pos)" font-weight="700" font-size="20"')}${[180,280,380].map(x=>AR(x,180,x,62,'var(--mute)',1.5)).join('')}${CH(60,90,-1,'',12)}${AR(76,90,128,90)}${TX(60,70,'v₀','middle','font-weight="700"')}<path d="M130 90 Q 280 90 430 150" fill="none" stroke="var(--neg)" stroke-width="3" stroke-dasharray="7 5"/><line x1="430" y1="90" x2="430" y2="150" stroke="var(--spark)" stroke-width="3"/>${TX(440,125,'y = ?','start','font-weight="700"')}${DIM(130,430,228,'L = '+L*100+' cm')}${TX(250,120,'E ↑','middle','fill="var(--mute)"')}`),
+   fields:[sf('a','Aceleración vertical a','m/s²',a),sf('t','Tiempo entre las placas','s',t),{k:'y',label:'Desviación y',unit:'mm',v:y*1000},ch3('d','¿Hacia qué placa se desvía?',['Hacia la placa positiva (abajo)','Hacia la placa negativa (arriba)'],0)],
+   steps:['Es como un tiro horizontal: en x velocidad constante, en y aceleración constante.',`a = eE/m = (1.6×10⁻¹⁹)(${E}) / 9.1×10⁻³¹ = <b>${sci(a)} m/s²</b>`,`t = L / v₀ = ${L} / ${sci(v0)} = <b>${sci(t)} s</b>`,`y = ½·a·t² = ½(${sci(a)})(${sci(t)})² = ${sci(y)} m = <b>${fmt(y*1000)} mm</b>`,'El electrón es negativo: la fuerza va contra E, hacia abajo, hacia la placa positiva.']}}}]},
+{n:'Flujo eléctrico',g:[
+ {name:'Φ = E·A·cos θ',lv:1,gen:p=>{const E=p([500,800,1200,300]),[a,b]=p([[.2,.3],[.1,.5],[.4,.4],[.2,.2]]),th=p([30,60,0,45]),A=a*b,F=E*A*Math.cos(th*Math.PI/180),r=th*Math.PI/180,nx=Math.cos(r),ny=-Math.sin(r);
+  return{title:'Flujo a través de una superficie plana',text:`Un campo uniforme de <b>${E} N/C</b> atraviesa una superficie rectangular de <b>${a} m × ${b} m</b>. El ángulo entre E y el vector normal de la superficie es <b>${th}°</b>. (Dibujo visto de lado.)`,
+   fig:SV(520,240,`${[40,80,120,160,200].map(y=>AR(30,y,490,y,'var(--mute)',1.5)).join('')}${TX(40,228,'E = '+E+' N/C','start','fill="var(--mute)"')}<line x1="${260-ny*85}" y1="${120+nx*85}" x2="${260+ny*85}" y2="${120-nx*85}" stroke="var(--neg)" stroke-width="9" stroke-linecap="round"/>${AR(260,120,260+nx*90,120+ny*90,'var(--pos)',4)}${TX(260+nx*100,120+ny*100-6,'A (normal)','start','font-weight="700" fill="var(--pos)"')}${th?`<path d="M300 120 A40 40 0 0 0 ${260+nx*40} ${120+ny*40}" fill="none" stroke="var(--spark)" stroke-width="3"/>${TX(312,112,'θ = '+th+'°','start','font-weight="700"')}`:''}`),
+   fields:[{k:'a',label:'Área A',unit:'m²',v:A},{k:'f',label:'Flujo Φ',unit:'N·m²/C',v:F}],
+   steps:[`A = ${a} × ${b} = <b>${fmt(A)} m²</b>`,`Φ = E·A·cos θ = (${E})(${fmt(A)})(cos ${th}°) = <b>${fmt(F)} N·m²/C</b>`,'El vector A es perpendicular a la superficie. El flujo es máximo con θ = 0° y cero con θ = 90°.']}}},
+ {name:'Cambia el ángulo',lv:2,gen:p=>{const E=p([2000,4000,1500]),r=p([.1,.05,.2]),A=Math.PI*r*r,f=t=>E*A*Math.cos(t*Math.PI/180);
+  return{title:'Un aro circular en tres posiciones',text:`Un aro de radio <b>${r} m</b> está en un campo uniforme de <b>${E} N/C</b>. Calcula su área y el flujo cuando el ángulo entre E y la normal es 0°, 60° y 90°.`,
+   fig:SV(560,220,`${[40,90,140,190].map(y=>AR(20,y,540,y,'var(--mute)',1.2)).join('')}${[[100,0],[280,60],[460,90]].map(([x,t])=>{const rr=t*Math.PI/180;return`<ellipse cx="${x}" cy="115" rx="${Math.max(5,52*Math.abs(Math.sin(rr))).toFixed(1)}" ry="52" fill="var(--neg)" opacity=".25" stroke="var(--neg)" stroke-width="3" transform="rotate(${-t*0} ${x} 115)"/>${TX(x,212,'θ = '+t+'°','middle','font-weight="700"')}`}).join('')}`),
+   fields:[{k:'a',label:'Área del aro',unit:'m²',v:A},{k:'f0',label:'Φ con θ = 0°',unit:'N·m²/C',v:f(0)},{k:'f60',label:'Φ con θ = 60°',unit:'N·m²/C',v:f(60)},{k:'f90',label:'Φ con θ = 90°',unit:'N·m²/C',v:0}],
+   steps:[`A = π·r² = π(${r})² = <b>${fmt(A)} m²</b>`,`θ = 0°: Φ = E·A = <b>${fmt(f(0))}</b> (máximo, el aro “de frente”)`,`θ = 60°: Φ = E·A·cos 60° = E·A/2 = <b>${fmt(f(60))}</b>`,'θ = 90°: cos 90° = 0 → <b>Φ = 0</b> (las líneas pasan rozando, ninguna atraviesa)']}}}]},
+{n:'Ley de Gauss',g:[
+ {name:'Carga encerrada',lv:1,gen:p=>{const st=p([{i:[3,-1,4],o:[-5,2]},{i:[-6,2],o:[7]},{i:[5,5,-2],o:[-3,-3]},{i:[2,-8],o:[6,1]}]),Q=st.i.reduce((a,b)=>a+b,0),F=Q*1e-9/EPS,pin=[[200,95],[300,150],[330,80]],pout=[[50,40],[480,200],[470,45]];
+  return{title:'Flujo a través de una superficie gaussiana',text:`Observa qué cargas (en nC) quedan <b>dentro</b> de la superficie gaussiana punteada. Calcula la carga encerrada y el flujo neto.`,
+   fig:SV(540,250,`<ellipse cx="265" cy="125" rx="175" ry="95" fill="var(--spark)" fill-opacity=".08" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="9 7"/>${TX(265,245,'superficie gaussiana','middle','fill="var(--mute)" font-size="13"')}${st.i.map((q,j)=>CH(pin[j][0],pin[j][1],q,'',17,q+' nC')).join('')}${st.o.map((q,j)=>CH(pout[j][0],pout[j][1],q,'',17,q+' nC')).join('')}`),
+   fields:[{k:'q',label:'Carga encerrada',unit:'nC',v:Q},sf('f','Flujo neto Φ','N·m²/C',F)],
+   steps:['Ley de Gauss: Φ = Q<sub>enc</sub> / ε₀. Solo cuentan las cargas de adentro.',`Q<sub>enc</sub> = ${st.i.join(' + ').replace(/\+ -/g,'− ')} = <b>${Q} nC</b> (las de afuera no cuentan: sus líneas entran y salen).`,`Φ = ${Q}×10⁻⁹ / 8.854×10⁻¹² = <b>${sci(F)} N·m²/C</b>`]}}},
+ {name:'Carga a partir del flujo',lv:2,gen:p=>{const Q=p([1,-2,0.5,3]),F=Q*1e-6/EPS;
+  return{title:'¿Cuánta carga hay dentro de la caja?',text:`Por una superficie cerrada en forma de caja sale un flujo neto de <b>${sci(F)} N·m²/C</b>. ¿Cuánta carga neta hay dentro?`,
+   fig:SV(520,230,`<rect x="170" y="45" width="180" height="140" fill="var(--spark)" fill-opacity=".08" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="9 7"/>${CH(260,115,0,'',20)}${[[260,45,260,8],[260,185,260,222],[170,115,110,115],[350,115,410,115]].map(([a,b,c,d])=>Q>0?AR(a,b,c,d):AR(c,d,a,b)).join('')}${TX(430,120,'Φ = '+sci(F),'start','font-size="13" font-weight="700"')}`),
+   fields:[{k:'q',label:'Carga neta encerrada (con signo)',unit:'μC',v:Q}],
+   steps:['Despeja de Gauss: Q<sub>enc</sub> = Φ·ε₀',`Q = (${sci(F)})(8.854×10⁻¹²) = ${sci(Q*1e-6)} C = <b>${Q} μC</b>`,Q>0?'Flujo positivo: más líneas salen que entran → carga positiva.':'Flujo negativo: las líneas entran → carga negativa.']}}},
+ {name:'Campo con Gauss',lv:3,gen:p=>{const[q,r]=p([[4,.2],[2,.1],[-6,.3],[9,.5]]),F=q*1e-6/EPS,A=4*Math.PI*r*r,E=Math.abs(F)/A;
+  return{title:'Deduce el campo de una carga puntual con Gauss',text:`Encierra una carga de <b>${q} μC</b> con una esfera gaussiana de radio <b>${r} m</b>. Calcula el flujo, el área de la esfera y la magnitud del campo en su superficie. Compara con k·q/r².`,
+   fig:SV(520,250,`<circle cx="260" cy="125" r="95" fill="var(--spark)" fill-opacity=".08" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="9 7"/>${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4,c=Math.cos(a),s=Math.sin(a);return q>0?AR(260+c*30,125+s*30,260+c*120,125+s*120,'var(--spark)',2.5):AR(260+c*120,125+s*120,260+c*30,125+s*30,'var(--spark)',2.5)}).join('')}${CH(260,125,q,'',18)}<line x1="260" y1="125" x2="224" y2="213" stroke="var(--ink)" stroke-width="2.5"/>${TX(214,240,'r = '+r+' m','end','font-weight="700"')}`),
+   fields:[sf('f','Flujo Φ','N·m²/C',F),{k:'a',label:'Área de la esfera',unit:'m²',v:A},sf('e','Campo E (magnitud)','N/C',E)],
+   steps:[`Φ = q/ε₀ = ${q}×10⁻⁶ / 8.854×10⁻¹² = <b>${sci(F)} N·m²/C</b>`,`A = 4πr² = 4π(${r})² = <b>${fmt(A)} m²</b>`,`Por simetría E es igual en toda la esfera y perpendicular: Φ = E·A → E = |Φ|/A = <b>${sci(E)} N/C</b>`,`Con Coulomb: k·|q|/r² = (9×10⁹)(${Math.abs(q)}×10⁻⁶)/(${r})² = ${sci(K*Math.abs(q)*1e-6/r/r)} N/C ✓ Son equivalentes.`]}}}]},
+{n:'Potencial eléctrico',g:[
+ {name:'Energía potencial U',lv:1,gen:p=>{const[q1,q2,r]=p([[2,-3,.1],[4,5,.2],[-6,-2,.3],[8,-1,.4]]),U=K*q1*q2*1e-12/r;
+  return{title:'Energía potencial de dos cargas',text:`Calcula la energía potencial eléctrica del sistema formado por <b>${q1} μC</b> y <b>${q2} μC</b> separadas <b>${r} m</b>.`,
+   fig:SV(520,200,`${CH(140,95,q1,'q₁ = '+q1+' μC',24)}${CH(380,95,q2,'q₂ = '+q2+' μC',24)}${DIM(140,380,155,'r = '+r+' m')}`),
+   fields:[{k:'u',label:'Energía potencial U (con signo)',unit:'J',v:U},ch3('s','El signo de U indica…',['Positiva: se repelen','Negativa: se atraen'],U>0?0:1)],
+   steps:['U = k·q₁·q₂ / r (aquí sí se usan los signos)',`U = (9×10⁹)(${q1}×10⁻⁶)(${q2}×10⁻⁶) / ${r} = <b>${fmt(U)} J</b>`,U>0?'Mismo signo → repulsión → U positiva.':'Signos opuestos → atracción → U negativa.']}}},
+ {name:'Potencial y trabajo',lv:2,gen:p=>{const[q,r,q0]=p([[5,.3,2],[-4,.2,1],[8,.4,3],[-6,.5,2]]),V=K*q*1e-6/r,U=q0*1e-6*V;
+  return{title:'Potencial en un punto',text:`Calcula el potencial que produce una carga de <b>${q} μC</b> en el punto P, a <b>${r} m</b>. Después, ¿qué energía potencial tendrá una carga de <b>+${q0} μC</b> colocada en P?`,
+   fig:SV(520,200,`${CH(130,95,q,'q = '+q+' μC',24)}${CH(390,95,1,'',11)}${TX(390,66,'P (q₀ = +'+q0+' μC)','middle','font-weight="700"')}${DIM(130,390,150,'r = '+r+' m')}`),
+   fields:[sf('v','Potencial V en P (con signo)','V',V),{k:'u',label:'Energía potencial de q₀ en P',unit:'J',v:U}],
+   steps:['V = k·q / r (escalar, conserva el signo de q)',`V = (9×10⁹)(${q}×10⁻⁶)/${r} = <b>${sci(V)} V</b>`,`V = U/q₀ → U = q₀·V = (${q0}×10⁻⁶)(${sci(V)}) = <b>${fmt(U)} J</b>`]}}},
+ {name:'Electrón acelerado (eV)',lv:2,gen:p=>{const dV=p([100,500,1000,250]),KJ=QE*dV,v=Math.sqrt(2*KJ/ME);
+  return{title:'Electrón acelerado por una diferencia de potencial',text:`Un electrón parte del reposo y se acelera a través de <b>${dV} V</b>. Calcula su energía cinética en eV y en joules, y su velocidad final.`,
+   fig:SV(520,220,`<rect x="90" y="30" width="12" height="150" fill="var(--neg)"/><rect x="418" y="30" width="12" height="150" fill="var(--pos)"/>${TX(96,22,'−','middle','fill="var(--neg)" font-weight="700" font-size="22"')}${TX(424,22,'+','middle','fill="var(--pos)" font-weight="700" font-size="20"')}${CH(125,105,-1,'',12)}${AR(142,105,300,105,'var(--neg)',3)}${TX(260,205,'ΔV = '+dV+' V','middle','font-weight="700"')}`),
+   fields:[{k:'ev',label:'Energía cinética',unit:'eV',v:dV},sf('j','Energía cinética','J',KJ),sf('v','Velocidad final','m/s',v)],
+   steps:[`El trabajo del campo es W = q·ΔV y se convierte en energía cinética: K = e·ΔV = <b>${dV} eV</b>`,`1 eV = 1.6×10⁻¹⁹ J → K = ${dV}(1.6×10⁻¹⁹) = <b>${sci(KJ)} J</b>`,`K = ½mv² → v = √(2K/m) = √(2·${sci(KJ)} / 9.1×10⁻³¹) = <b>${sci(v)} m/s</b>`]}}},
+ {name:'Cuatro cargas en un cuadrado',lv:3,gen:p=>{const qs=p([[2,-3,4,-1],[5,5,-5,-5],[1,2,3,4],[-2,6,-2,6]]),a=p([.2,.4,.3]),r=a/Math.SQRT2,Vs=qs.map(q=>K*q*1e-6/r),V=Vs.reduce((x,y)=>x+y,0),cn=[[180,40],[340,40],[340,200],[180,200]];
+  return{title:'Potencial en el centro de un cuadrado',text:`Cuatro cargas (en μC) están en las esquinas de un cuadrado de lado <b>${a} m</b>. Calcula la distancia de cada esquina al centro P y el potencial total en P.`,
+   fig:SV(520,250,`<rect x="180" y="40" width="160" height="160" fill="none" stroke="var(--line)" stroke-width="2"/>${cn.map(([x,y])=>`<line x1="${x}" y1="${y}" x2="260" y2="120" stroke="var(--mute)" stroke-dasharray="4 4"/>`).join('')}${cn.map(([x,y],i)=>CH(x,y,qs[i],'',18)+TX(x+(x<260?-26:26),y+5,qs[i]+' μC',x<260?'end':'start','font-weight="700"')).join('')}${PT(260,120,'P')}${TX(260,238,'a = '+a+' m','middle','fill="var(--mute)"')}`),
+   fields:[{k:'r',label:'Distancia de cada esquina a P',unit:'m',v:r},sf('v','Potencial total en P','V',V)],
+   steps:[`r = a/√2 = ${a}/1.414 = <b>${fmt(r)} m</b> (media diagonal)`,...qs.map((q,i)=>`V${sub(i+1)} = k·q/r = (9×10⁹)(${q}×10⁻⁶)/${fmt(r)} = ${sci(Vs[i])} V`),`El potencial es escalar: se suma con signos (suma algebraica). V = <b>${sci(V)} V</b>`]}}}]},
+{n:'Capacitancia',g:[
+ {name:'C = Q / V',lv:1,gen:p=>{const[Q,V]=p([[30,6],[12,12],[60,15],[45,9]]),C=Q/V;
+  return{title:'Capacitancia de un capacitor',text:`Un capacitor conectado a <b>${V} V</b> almacena <b>${Q} μC</b> en cada placa. Calcula su capacitancia y la carga que tendría si el voltaje se duplica.`,
+   fig:SV(520,220,`<path d="M140 40 H245 M275 40 H380 V180 H275 M245 180 H140 V40" fill="none" stroke="currentColor" stroke-width="2.5"/><line x1="245" y1="18" x2="245" y2="62" stroke="currentColor" stroke-width="5"/><line x1="275" y1="18" x2="275" y2="62" stroke="currentColor" stroke-width="5"/>${TX(225,30,'+Q','end','fill="var(--pos)" font-weight="700"')}${TX(295,30,'−Q','start','fill="var(--neg)" font-weight="700"')}<line x1="252" y1="160" x2="252" y2="200" stroke="currentColor" stroke-width="3"/><line x1="268" y1="170" x2="268" y2="190" stroke="currentColor" stroke-width="6"/>${TX(260,215,'V = '+V+' V','middle','font-weight="700"')}${TX(260,95,'Q = '+Q+' μC','middle','font-weight="700"')}`),
+   fields:[{k:'c',label:'Capacitancia C',unit:'μF',v:C},{k:'q2',label:'Carga si V se duplica',unit:'μC',v:2*Q}],
+   steps:[`C = Q / ΔV = ${Q} μC / ${V} V = <b>${fmt(C)} μF</b>`,`C depende solo de la geometría, no cambia: Q = C·(2V) = ${fmt(C)}·${2*V} = <b>${2*Q} μC</b>`]}}},
+ {name:'Placas paralelas',lv:2,gen:p=>{const[Lc,Wc]=p([[4,3],[5,4],[10,10],[6,5]]),d=p([1,.5,2,1.5]),V=p([12,100,50,24]),A=Lc*Wc,C=EPS*A*1e-4/(d*1e-3)*1e12,Q=C*V;
+  return{iso:1,title:'Capacitor de placas paralelas en vacío',text:`Las placas miden <b>${Lc} cm × ${Wc} cm</b> y están separadas <b>${d} mm</b> (vacío). Se conectan a <b>${V} V</b>. Calcula su capacitancia y su carga.`,
+   fig:isoSVG(Lc,Wc,d,[{x0:0,x1:Lc,y0:0,y1:d,l1:'vacío',l2:'A = '+A+' cm²'}]).replace('#f2b705','#cfd8e6'),
+   fields:[{k:'a',label:'Área en m²',unit:'×10⁻⁴ m²',v:A},{k:'c',label:'Capacitancia C',unit:'pF',v:C},{k:'q',label:'Carga Q',unit:'pC',v:Q}],
+   steps:[`A = ${Lc} × ${Wc} = ${A} cm² = <b>${A}×10⁻⁴ m²</b>; d = ${d}×10⁻³ m`,`C = ε₀·A/d = (8.854×10⁻¹²)(${A}×10⁻⁴)/(${d}×10⁻³) = <b>${fmt(C)} pF</b>`,`Q = C·V = (${fmt(C)})(${V}) = <b>${fmt(Q)} pC</b>`]}}},
+ {name:'Capacitor esférico',lv:3,gen:p=>{const[ra,rb]=p([[.1,.12],[.05,.07],[.2,.25],[.08,.1]]),V=p([100,50,200]),C=4*Math.PI*EPS*ra*rb/(rb-ra)*1e12,Q=C*V;
+  return{title:'Capacitor esférico',text:`Dos corazas esféricas concéntricas tienen radios <b>r<sub>a</sub> = ${ra} m</b> y <b>r<sub>b</sub> = ${rb} m</b>, separadas por vacío. Calcula la capacitancia y la carga con <b>${V} V</b>.`,
+   fig:SV(520,250,`<circle cx="260" cy="125" r="105" fill="none" stroke="var(--neg)" stroke-width="10"/><circle cx="260" cy="125" r="${Math.round(105*ra/rb)}" fill="var(--pos)" opacity=".85"/>${TX(260,100,'+Q','middle','fill="#fff" font-weight="700" font-size="18"')}${TX(380,40,'−Q','start','fill="var(--neg)" font-weight="700" font-size="18"')}<line x1="260" y1="125" x2="${260-105*ra/rb*.71}" y2="${125+105*ra/rb*.71}" stroke="var(--ink)" stroke-width="2"/><line x1="260" y1="125" x2="${260+74}" y2="${125+74}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>${TX(170,215,'r<tspan font-size="12" dy="5">a</tspan><tspan dy="-5"> = '+ra+' m</tspan>','end','font-weight="700"')}${TX(345,215,'r<tspan font-size="12" dy="5">b</tspan><tspan dy="-5"> = '+rb+' m</tspan>','start','font-weight="700"')}`),
+   fields:[{k:'c',label:'Capacitancia C',unit:'pF',v:C},{k:'q',label:'Carga Q',unit:'pC',v:Q}],
+   steps:['C = 4πε₀·r<sub>a</sub>·r<sub>b</sub> / (r<sub>b</sub> − r<sub>a</sub>)',`C = 4π(8.854×10⁻¹²)(${ra})(${rb}) / (${fmt(rb-ra)}) = <b>${fmt(C)} pF</b>`,`Q = C·V = <b>${fmt(Q)} pC</b>`]}}}]},
+{n:'Circuitos de capacitores',go:'secEx'},
+{n:'Dieléctricos',go:'secDiel'}];
+{
+ let tIdx=0;const made={};
+ const tc=$('#topicChips'),tb=$('#topicBox');
+ const drawTC=()=>tc.innerHTML=TOPICS.map((t,i)=>`<button data-t="${i}" class="${i===tIdx?'on':''}">${t.n}${t.go?' ↗':''}</button>`).join('');
+ const showT=i=>{const t=TOPICS[i];if(t.go){location.hash='lab';setTimeout(()=>$('#'+t.go).scrollIntoView({behavior:'smooth'}),80);return}
+   tIdx=i;drawTC();[...tb.children].forEach(c=>c.hidden=true);
+   if(!made[i]){const d=document.createElement('div');tb.appendChild(d);made[i]=d;exercises(d,'t'+i+'-',t.g)}made[i].hidden=false};
+ tc.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)showT(+b.dataset.t)});
+ showT(0);
+}
 
 route();
 }
